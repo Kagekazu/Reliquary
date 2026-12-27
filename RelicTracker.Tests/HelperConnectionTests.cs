@@ -299,32 +299,34 @@ public class HelperConnectionTests
     }
 
     [Theory]
-    [InlineData("Failed", 1u, false, 2)]
-    [InlineData("NoRoute", 1u, false, 1)]
-    [InlineData("Failed", 2u, false, 1)]
-    [InlineData("Failed", 1u, true, 1)]
-    public void ATripThatBreaksInItsOwnZoneIsMadeOnceMore(string code, uint zone, bool combat, int trips)
+    [InlineData("Failed", 1u, false, false, new[] { 8f, 8f })]
+    [InlineData("Failed", 1u, false, true, new[] { 8f, 4f })]
+    [InlineData("NoRoute", 1u, false, true, new[] { 8f })]
+    [InlineData("Failed", 2u, false, true, new[] { 8f })]
+    [InlineData("Failed", 1u, true, true, new[] { 8f })]
+    public void ATripThatBreaksInItsOwnZoneIsMadeOnceMore(string code, uint zone, bool combat, bool land, float[] circles)
     {
-        var made = 0;
+        List<(float Radius, bool? Land)> made = [];
         Offer("MappingTheRealm.ApiVersion", () => 1);
         Offer("MappingTheRealm.StopAsync", () => Task.CompletedTask);
-        Offer("MappingTheRealm.PathToArea", (uint _, Vector3 _, float _, bool _, MappingTheRealmIpc.MovementOptions? _) =>
+        Offer("MappingTheRealm.PathToArea", (uint _, Vector3 _, float radius, bool _, MappingTheRealmIpc.MovementOptions? option) =>
         {
-            made++;
+            made.Add((radius, option?.LandAndDismount));
             return Task.FromException(new InvalidOperationException("no landing") { Data = { ["MappingTheRealm.Code"] = code } });
         });
         var (here, fighting) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.InCombat);
         (MappingTheRealmIpc.Zone, MappingTheRealmIpc.InCombat) = (() => zone, () => combat);
         try
         {
-            Assert.True(MappingTheRealmIpc.TryTravelToArea(1, Vector3.Zero, 3, out _));
-            Assert.Equal(trips > 1 ? null : "no landing", MappingTheRealmIpc.RouteError());
+            Assert.True(MappingTheRealmIpc.TryTravelToArea(1, Vector3.Zero, 8, out _, land: land));
+            Assert.Equal(circles.Length > 1 ? null : "no landing", MappingTheRealmIpc.RouteError());
             for (var tick = 0; tick < 5; tick++)
             {
                 MappingTheRealmIpc.IsTravelling();
             }
 
-            Assert.Equal((trips, "no landing"), (made, MappingTheRealmIpc.RouteError()));
+            Assert.Equal(circles.Select(radius => (radius, land ? true : (bool?)null)), made);
+            Assert.Equal("no landing", MappingTheRealmIpc.RouteError());
         }
         finally
         {

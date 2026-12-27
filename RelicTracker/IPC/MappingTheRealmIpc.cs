@@ -107,8 +107,13 @@ internal static class MappingTheRealmIpc
     public static bool TryTravelToObject(uint territoryId, Vector3 position, uint dataId, float range, out string? error) =>
         TryRoute(() => PathToInteractable(territoryId, position, dataId, range, Queued), out error, () => LeavesFor(territoryId));
 
-    public static bool TryTravelToArea(uint territoryId, Vector3 center, float radius, out string? error, bool includeHeight = false, bool land = false) =>
-        TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, land ? Queued with { LandAndDismount = true } : Queued), out error, () => LeavesFor(territoryId));
+    public static bool TryTravelToArea(uint territoryId, Vector3 center, float radius, out string? error, bool includeHeight = false, bool land = false)
+    {
+        var options = land ? Queued with { LandAndDismount = true } : Queued;
+        // MappingTheRealm takes the nearest ground, so the same circle leads back to the spot where it couldn't land.
+        return TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, options), out error, () => LeavesFor(territoryId),
+            () => PathToArea(territoryId, center, land ? radius / 2 : radius, includeHeight, options));
+    }
 
     public static bool TryWalkTo(uint territoryId, Vector3 center, float radius, out string? error, bool includeHeight = false) =>
         TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, Queued with { StayInZone = true, UseMount = false, UseFlight = false, UseAetherytes = false, UseAethernet = false, UseWarps = false, UseChocoboPorter = false }), out error);
@@ -129,7 +134,7 @@ internal static class MappingTheRealmIpc
 
     private static bool LeavesFor(uint territory) => territory != Zone();
 
-    private static bool TryRoute(Func<Task?> start, out string? error, Func<bool>? teleports = null)
+    private static bool TryRoute(Func<Task?> start, out string? error, Func<bool>? teleports = null, Func<Task?>? retry = null)
     {
         error = null;
         VisitingWorld = false;
@@ -149,7 +154,7 @@ internal static class MappingTheRealmIpc
         var leaves = TeleportPause is not null && teleports?.Invoke() == true;
         var pause = leaves ? TeleportPause!() : 0;
         (_teleport, _attacked, _retries) = (leaves ? start : null, false, 0);
-        _again = teleports is null ? null : (start, teleports);
+        _again = teleports is null ? null : (retry ?? start, teleports);
         _pausedUntil = pause > 0 || (leaves && InCombat()) ? Environment.TickCount64 + pause : 0;
         if (_pausedUntil != 0 || Stopping || SomeoneWalks)
         {
