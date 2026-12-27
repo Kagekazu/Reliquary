@@ -423,7 +423,7 @@ public sealed partial class PluginUI
         var only = WorthDoing(fates);
         var world = new GameFateWorld(catalog.Farming!.EscortRule, Gear);
         FateFarm Stay() => new(world, MappingTheRealmIpc.TripClock, () => BookFateZones(fates), done, only, RunnerLog, leadIns: leadIns);
-        if (config.HopWorldsForFates && MappingTheRealmIpc.CanVisitWorlds)
+        if (config.HopWorldsForFates && MappingTheRealmIpc.IsReady)
         {
             return RunAction(
                 RelicsStrings.RunnerBookFates,

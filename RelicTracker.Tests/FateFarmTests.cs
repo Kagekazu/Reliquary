@@ -29,7 +29,6 @@ public class FateFarmTests
         public bool TravelIdle { get; set; }
         public List<uint> ZoneTrips = [];
         public List<Vector3> FateTrips = [];
-        public List<float> Radii = [];
         public int Starts, Stops;
 
         public string? TravelToZone(uint territory)
@@ -39,13 +38,9 @@ public class FateFarmTests
             return null;
         }
 
-        public List<bool> Heights = [];
-
-        public string? TravelToFate(uint territory, Vector3 position, float radius, bool includeHeight)
+        public string? TravelToFate(uint territory, Vector3 center, float radius)
         {
-            FateTrips.Add(position);
-            Radii.Add(radius);
-            Heights.Add(includeHeight);
+            FateTrips.Add(center);
             Travelling = true;
             return null;
         }
@@ -245,21 +240,6 @@ public class FateFarmTests
     }
 
     [Fact]
-    public void GoesForTheMiddleAndSettlesForInsideWhenThatCantBeReached()
-    {
-        var world = new FakeWorld { FateList = [Fate(7, 100)] };
-        var farm = new FateFarm(world, () => now, () => [134], () => false);
-        farm.Start();
-        Run(farm, 500);
-
-        world.Travelling = false;
-        Run(farm, 6_000);
-
-        Assert.Equal([5f, 10f], world.Radii);
-        Assert.Equal([false, true], world.Heights);
-    }
-
-    [Fact]
     public void LandsBeforeFighting()
     {
         var world = new FakeWorld { FateList = [Fate(7, 100)], Mounted = true };
@@ -356,27 +336,6 @@ public class FateFarmTests
         Assert.Equal((FarmFailure.Travel, "no route", 0), (farm.Failure, farm.Detail, world.ZoneTrips.Count));
     }
 
-    [Fact]
-    public void HangingAboveTheFateEachRetryGoesLower()
-    {
-        var world = new FakeWorld { FateList = [new(7, Vector3.Zero, 53.5f, 40, 600, 0, false)], PlayerPosition = new(0, 24, 0) };
-        var farm = new FateFarm(world, () => now, () => [134], () => false);
-        farm.Start();
-        while (world.Radii.Count < 4)
-        {
-            Assert.InRange(now, 0, 60_000);
-            Run(farm, 100);
-            if (world.Travelling)
-            {
-                world.Travelling = false;
-                world.PlayerPosition = new(0, world.Heights[^1] ? Math.Min(world.PlayerPosition.Y, world.Radii[^1]) : 24, 0);
-            }
-        }
-
-        Assert.Equal([5f, 12f, 6f, 3f], world.Radii);
-        Assert.Equal([false, true, true, true], world.Heights);
-    }
-
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -385,13 +344,14 @@ public class FateFarmTests
         var world = new FakeWorld { FateList = [Fate(7, 100)] };
         var farm = new FateFarm(world, () => now, () => [134], () => false, book ? [7] : null);
         farm.Start();
-        Run(farm, 500);
-        (world.Travelling, world.TravelError) = (false, "no route");
-        Run(farm, 6_000);
-        world.Travelling = false;
-        Run(farm, 30_000);
+        world.TravelError = "no route";
+        for (var second = 0; second < 60; second++)
+        {
+            Run(farm, 1_000);
+            world.Travelling = false;
+        }
 
-        Assert.Equal([5f, 10f], world.Radii);
+        Assert.Equal(5, world.FateTrips.Count);
         Assert.Equal((book, book ? FarmFailure.Travel : FarmFailure.None, book ? "no route" : null), (farm.Finished, farm.Failure, farm.Detail));
     }
 
@@ -605,7 +565,7 @@ public class FateFarmTests
         public bool TravelStopped { get; init; }
         public List<uint> ZoneTrips = [];
         public string? TravelToZone(uint territory) { ZoneTrips.Add(territory); return null; }
-        public string? TravelToFate(uint territory, Vector3 position, float radius, bool includeHeight) => null;
+        public string? TravelToFate(uint territory, Vector3 center, float radius) => null;
         public void FollowEscort(ushort fate, Vector3 spot, float reach, float gap) { }
         public Vector3? EscortNpc(ushort fate) => null;
         public bool MobsNear(ushort fate, Vector3 spot, float range) => false;

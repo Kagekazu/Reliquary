@@ -215,4 +215,7 @@
   <data name="MappingTheRealmRouteStopped" xml:space="preserve">
     <value>The MappingTheRealm route was stopped before you arrived.</value>
   </data>
+  <data name="NoSpotNearNpc" xml:space="preserve">
+    <value>Found no spot to stand on near the NPC.</value>
+  </data>
 </root>

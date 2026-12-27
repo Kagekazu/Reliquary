@@ -110,16 +110,24 @@ public sealed unsafe class GameRetainerWorld : IRetainerWorld
             return;
         }
 
-        // The agent keeps the retainer ID of each row at +0x500 (IDA 0x140CC44E0).
-        var ids = (ulong*)((byte*)AgentModule.Instance()->GetAgentByInternalId(AgentId.RetainerList) + 0x500);
         var rows = new AddonMaster.RetainerList(addon).Retainers;
-        for (var row = 0; row < Math.Min(rows.Length, 10); row++)
+        var row = 0;
+        // The window skips empty slots, so counting them too would pick the wrong retainer (IDA 0x140CC44E0).
+        for (var index = 0u; index < 10; index++)
         {
-            if (ids[row] == retainer)
+            var entry = RetainerManager.Instance()->GetRetainerBySortedIndex(index);
+            if (entry == null || entry->RetainerId == 0)
+            {
+                continue;
+            }
+
+            if (entry->RetainerId == retainer && row < rows.Length)
             {
                 rows[row].Select();
                 return;
             }
+
+            row++;
         }
 
         Svc.Log.Information($"[Reliquary] Retainer {retainer:X} is in none of the {rows.Length} rows");

@@ -11,7 +11,7 @@ internal sealed class GameShopWorld(KnightshopperCurrency currency) : IShopWorld
     private KnightshopperStatus? last;
 
     // Occult Crescent vendors sell the same item for silver and for gold, and a purchase from a named vendor can't say which.
-    public bool FindsVendors => currency != KnightshopperCurrency.OccultCrescent && KnightshopperIpc.FindsVendors;
+    public bool FindsVendors => currency != KnightshopperCurrency.OccultCrescent;
 
     public Task<uint?> NearestVendor(uint item) => KnightshopperIpc.NearestVendor(currency, item);
 

@@ -298,6 +298,115 @@ public class HelperConnectionTests
         Assert.Equal((false, null), (MappingTheRealmIpc.RouteStopped, MappingTheRealmIpc.RouteError()));
     }
 
+    [Theory]
+    [InlineData("Failed", 1u, false, 2)]
+    [InlineData("NoRoute", 1u, false, 1)]
+    [InlineData("Failed", 2u, false, 1)]
+    [InlineData("Failed", 1u, true, 1)]
+    public void ATripThatBreaksInItsOwnZoneIsMadeOnceMore(string code, uint zone, bool combat, int trips)
+    {
+        var made = 0;
+        Offer("MappingTheRealm.ApiVersion", () => 1);
+        Offer("MappingTheRealm.StopAsync", () => Task.CompletedTask);
+        Offer("MappingTheRealm.PathToArea", (uint _, Vector3 _, float _, bool _, MappingTheRealmIpc.MovementOptions? _) =>
+        {
+            made++;
+            return Task.FromException(new InvalidOperationException("no landing") { Data = { ["MappingTheRealm.Code"] = code } });
+        });
+        var (here, fighting) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.InCombat);
+        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.InCombat) = (() => zone, () => combat);
+        try
+        {
+            Assert.True(MappingTheRealmIpc.TryTravelToArea(1, Vector3.Zero, 3, out _));
+            Assert.Equal(trips > 1 ? null : "no landing", MappingTheRealmIpc.RouteError());
+            for (var tick = 0; tick < 5; tick++)
+            {
+                MappingTheRealmIpc.IsTravelling();
+            }
+
+            Assert.Equal((trips, "no landing"), (made, MappingTheRealmIpc.RouteError()));
+        }
+        finally
+        {
+            MappingTheRealmIpc.StopOurs();
+            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.InCombat) = (here, fighting);
+        }
+    }
+
+    [Theory]
+    [InlineData(true, 0, 3, new[] { 1f }, null)]
+    [InlineData(true, 2, 3, new[] { 3f }, null)]
+    [InlineData(false, 0, 3, new float[0], "no way there")]
+    public void AnNpcTripEndsOnTheFirstRandomSpotThatCanBeReached(bool arrives, int blocked, int offered, float[] walks, string? error)
+    {
+        List<float> approaches = [];
+        List<Vector3> spots = [];
+        List<bool?> queued = [];
+        Offer("MappingTheRealm.ApiVersion", () => 1);
+        Offer("MappingTheRealm.StopAsync", () => Task.CompletedTask);
+        Offer("MappingTheRealm.PathToInteractableById", (uint _, uint _, float range, MappingTheRealmIpc.MovementOptions? option) =>
+        {
+            approaches.Add(range);
+            queued.Add(option?.QueueIfBusy);
+            return arrives ? Task.CompletedTask : Task.FromException(new InvalidOperationException("no way there"));
+        });
+        Offer("MappingTheRealm.CanReach", (uint _, Vector3 spot, CancellationToken _, MappingTheRealmIpc.MovementOptions? _) => Task.FromResult(spot.X > blocked));
+        Offer("MappingTheRealm.PathToArea", (uint _, Vector3 spot, float _, bool _, MappingTheRealmIpc.MovementOptions? option) =>
+        {
+            spots.Add(spot);
+            queued.Add(option?.QueueIfBusy);
+            return Task.CompletedTask;
+        });
+        var (here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework);
+        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (() => 1, work => work());
+        try
+        {
+            Assert.True(MappingTheRealmIpc.TryTravelToNpc(1, 5, null, () => Enumerable.Range(1, offered).Select(x => new Vector3(x, 0, 0)), out _));
+            Assert.Equal([15f], approaches);
+            Assert.Equal(walks, spots.Select(spot => spot.X));
+            Assert.All(queued, one => Assert.True(one));
+            Assert.Equal((false, error), (MappingTheRealmIpc.IsTravelling(), MappingTheRealmIpc.RouteError()));
+        }
+        finally
+        {
+            MappingTheRealmIpc.StopOurs();
+            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (here, framework);
+        }
+    }
+
+    [Fact]
+    public async Task AStoppedNpcTripNeverWalksOnToItsSpot()
+    {
+        TaskCompletionSource<bool> reachable = new();
+        var walks = 0;
+        Offer("MappingTheRealm.ApiVersion", () => 1);
+        Offer("MappingTheRealm.StopAsync", () => Task.CompletedTask);
+        Offer("MappingTheRealm.Stop", new Action(() => { }));
+        Offer("MappingTheRealm.PathToInteractableById", (uint _, uint _, float _, MappingTheRealmIpc.MovementOptions? _) => Task.CompletedTask);
+        Offer("MappingTheRealm.CanReach", (uint _, Vector3 _, CancellationToken _, MappingTheRealmIpc.MovementOptions? _) => reachable.Task);
+        Offer("MappingTheRealm.PathToArea", (uint _, Vector3 _, float _, bool _, MappingTheRealmIpc.MovementOptions? _) =>
+        {
+            walks++;
+            return Task.CompletedTask;
+        });
+        var (here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework);
+        Task? trip = null;
+        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (() => 1, work => trip = work());
+        try
+        {
+            Assert.True(MappingTheRealmIpc.TryTravelToNpc(1, 5, null, () => [Vector3.One], out _));
+            Assert.True(MappingTheRealmIpc.IsTravelling());
+            MappingTheRealmIpc.StopOurs();
+            reachable.SetResult(true);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => trip!);
+            Assert.Equal((0, false), (walks, MappingTheRealmIpc.IsTravelling()));
+        }
+        finally
+        {
+            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (here, framework);
+        }
+    }
+
     [Fact]
     public void ATeleportWaitsForItsPauseAndCanBeStoppedInIt()
     {
@@ -429,7 +538,7 @@ public class HelperConnectionTests
     [Fact]
     public void AStartThatThrowsIsNeverTakenForStarted()
     {
-        Offer("Knightshopper.ApiVersion", () => 4);
+        Offer("Knightshopper.ApiVersion", () => 7);
         Offer("Knightshopper.Purchase.StartItems", (int _, (uint, uint)[] _) => Broken<(int, Guid, string)>());
         Offer("Knightshopper.List.SyncShoppingList", (int _, string _, (uint, uint)[] _) => Broken<(int, Guid, string)>());
         Assert.False(KnightshopperIpc.TryStartItems(KnightshopperCurrency.Gil, [(1, 1)], out _, out _));
@@ -464,7 +573,7 @@ public class HelperConnectionTests
     [Fact]
     public void AFailedQuestionIsNotAnAnswer()
     {
-        Offer("Knightshopper.ApiVersion", () => 4);
+        Offer("Knightshopper.ApiVersion", () => 7);
         Offer("Knightshopper.Purchase.GetStatus", (Guid _) => Broken<(int, int, int, uint, string)>());
         Assert.Null(KnightshopperIpc.GetStatus(Guid.NewGuid()));
 
@@ -518,7 +627,7 @@ public class HelperConnectionTests
     public void ABuyReportsItsOwnStatus()
     {
         var operation = Guid.NewGuid();
-        Offer("Knightshopper.ApiVersion", () => 4);
+        Offer("Knightshopper.ApiVersion", () => 7);
         Offer("Knightshopper.Purchase.StartItems", (int _, (uint, uint)[] _) => (0, operation, "ok"));
         Offer("Knightshopper.Purchase.GetStatus", (Guid _) => (1, 0, 1, 5u, "buying"));
         Assert.True(KnightshopperIpc.TryStartItems(KnightshopperCurrency.Gil, [(1, 1)], out var started, out _));
@@ -531,9 +640,9 @@ public class HelperConnectionTests
     public async Task ANamedVendorGetsTheOneItem()
     {
         Offer("Knightshopper.ApiVersion", () => 6);
-        Assert.False(KnightshopperIpc.FindsVendors);
+        Assert.False(KnightshopperIpc.IsReady);
         Offer("Knightshopper.ApiVersion", () => 7);
-        Assert.True(KnightshopperIpc.FindsVendors);
+        Assert.True(KnightshopperIpc.IsReady);
         Assert.Null(await KnightshopperIpc.NearestVendor(KnightshopperCurrency.Scrip, 5));
         Offer("Knightshopper.Vendor.FindClosestVendor", (int currency, uint item, int sub, CancellationToken _) =>
             Task.FromResult<(uint, uint, uint, uint, Vector3, int)?>((currency, item, sub) == (6, 5u, -1) ? (50, 1, 2, 819, Vector3.Zero, 0) : null));

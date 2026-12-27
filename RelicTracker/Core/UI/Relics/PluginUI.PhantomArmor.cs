@@ -452,7 +452,7 @@ public sealed partial class PluginUI
         var name = ShopName(shop);
         return RunAction(
             Loc.Format(RelicsStrings.RunnerTradeFor, ItemDisplayNames.Resolve(item)),
-            () => new TradeExchange(new GameTradeWorld(NorthHornArmorer, NorthHorn, atSight: true), MappingTheRealmIpc.TripClock,
+            () => new TradeExchange(new GameTradeWorld(NorthHornArmorer, NorthHorn), MappingTheRealmIpc.TripClock,
                 entry => string.Equals(entry, name, StringComparison.OrdinalIgnoreCase), item, Received, isHarmless: IsHarmlessTradeQuestion, menuHandler: shop),
             Received,
             run => TradeFailureText(run.Failure, run.Detail));
@@ -461,7 +461,7 @@ public sealed partial class PluginUI
     // The game's data has no position for the armorer; the antiquarian stands in the same camp.
     private static StepAction FindArmorerAction() => new(
         Loc.Format(RelicsStrings.RunnerTravelTo, NpcName(NorthHornArmorer)),
-        () => MappingTheRealmIpc.TryTravelTo(NorthHorn, NorthHornAntiquarian, out var error) ? null : error,
+        () => NpcTrip.GoTo(NorthHorn, NorthHornAntiquarian),
         MappingTheRealmIpc.IsTravelling,
         () => Svc.Objects.Any(obj => obj.BaseId == NorthHornArmorer && obj.IsTargetable),
         MappingTheRealmIpc.StopOurs,

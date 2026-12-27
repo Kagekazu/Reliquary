@@ -186,4 +186,7 @@
   <data name="MappingTheRealmRouteStopped" xml:space="preserve">
     <value>Die MappingTheRealm-Route wurde vor der Ankunft gestoppt.</value>
   </data>
+  <data name="NoSpotNearNpc" xml:space="preserve">
+    <value>Beim NPC wurde kein Platz zum Stehen gefunden.</value>
+  </data>
 </root>

@@ -1,0 +1,90 @@
+using System.Numerics;
+using RelicTracker.Runner;
+using Xunit;
+
+namespace RelicTracker.Tests;
+
+public class StandingSpotTests
+{
+    private static readonly Vector3 Npc = new(100, 10, 100);
+    private static readonly Vector3 Player = new(110, 10, 100);
+
+    private static Vector3? Flat(Vector3 point) => point with { Y = 10 };
+
+    private static Vector3[] Around(int seed, Vector3[]? others = null, Func<Vector3, Vector3?>? floor = null, Func<Vector3, bool>? sees = null) =>
+        StandingSpot.Around(Npc, Player, others ?? [], floor ?? Flat, sees ?? (_ => true), random: new Random(seed));
+
+    [Fact]
+    public void SpotsDifferAndAreInTalkingRangeOnTheSideYouComeFrom()
+    {
+        var first = Enumerable.Range(0, 200).Select(seed => Around(seed)[0]).ToList();
+        Assert.All(first, spot => Assert.InRange(Vector3.Distance(spot, Npc), StandingSpot.Nearest, StandingSpot.Farthest));
+        Assert.All(first, spot => Assert.True(MathF.Abs(MathF.Atan2(spot.Z - Npc.Z, spot.X - Npc.X)) <= MathF.PI * 0.41f));
+        Assert.Equal(200, first.Distinct().Count());
+    }
+
+    [Fact]
+    public void AWallOnYourSideStillLeavesTheOtherSide()
+    {
+        for (var seed = 0; seed < 200; seed++)
+        {
+            Assert.NotEmpty(Around(seed, sees: spot => spot.X < Npc.X));
+        }
+    }
+
+    [Fact]
+    public void ACrowdIsAvoidedButNeverStopsTheTrip()
+    {
+        Vector3[] left = [.. Enumerable.Range(0, 11).Select(step => Npc + new Vector3(step / 2f, 0, -2.5f))];
+        Assert.All(Enumerable.Range(0, 200).Select(seed => Around(seed, left)[0]), spot => Assert.True(left.Min(other => Vector3.Distance(other, spot)) >= 1.5f));
+
+        Vector3[] everywhere = [.. from x in Enumerable.Range(-6, 13) from z in Enumerable.Range(-6, 13) select Npc + new Vector3(x, 0, z)];
+        Assert.NotEmpty(Around(1, everywhere));
+    }
+
+    [Fact]
+    public void AnotherFloorOrNoFloorIsNoSpot()
+    {
+        Assert.Empty(Around(1, floor: point => point with { Y = 14 }));
+        Assert.Empty(Around(1, floor: _ => null));
+    }
+
+    [Fact]
+    public void AFateSpotLiesWithinItsCircle()
+    {
+        var random = new Random(1);
+        var spots = Enumerable.Range(0, 500).Select(_ => StandingSpot.Within(Npc, 10, random)).ToList();
+        Assert.All(spots, spot => Assert.InRange(Vector3.Distance(spot, Npc), 0, 10));
+        Assert.Contains(spots, spot => Vector3.Distance(spot, Npc) > 8);
+        Assert.Equal(500, spots.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task AWalkWithoutAReachableSpotFailsInsteadOfStandingOnTheNpc()
+    {
+        List<Vector3> stood = [];
+        Task Walk(IEnumerable<Vector3> spots) => StandingSpot.Walk(() => Task.CompletedTask, () => spots, _ => Task.FromResult(false), spot =>
+        {
+            stood.Add(spot);
+            return Task.CompletedTask;
+        }, "no spot", CancellationToken.None, lookMs: 0);
+
+        Assert.Equal("no spot", (await Assert.ThrowsAsync<InvalidOperationException>(() => Walk([]))).Message);
+        Assert.Equal("no spot", (await Assert.ThrowsAsync<InvalidOperationException>(() => Walk([Npc]))).Message);
+        Assert.Empty(stood);
+    }
+
+    [Fact]
+    public async Task AWalkLooksAgainUntilTheFloorIsKnown()
+    {
+        var looks = 0;
+        List<Vector3> stood = [];
+        await StandingSpot.Walk(() => Task.CompletedTask, () => ++looks < 3 ? [] : [Npc], _ => Task.FromResult(true), spot =>
+        {
+            stood.Add(spot);
+            return Task.CompletedTask;
+        }, "no spot", CancellationToken.None);
+
+        Assert.Equal((3, 1), (looks, stood.Count));
+    }
+}

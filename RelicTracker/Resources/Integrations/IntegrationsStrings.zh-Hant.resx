@@ -186,4 +186,7 @@
   <data name="MappingTheRealmRouteStopped" xml:space="preserve">
     <value>到達之前，MappingTheRealm 的路線被停止了。</value>
   </data>
+  <data name="NoSpotNearNpc" xml:space="preserve">
+    <value>在 NPC 附近找不到可以站立的位置。</value>
+  </data>
 </root>

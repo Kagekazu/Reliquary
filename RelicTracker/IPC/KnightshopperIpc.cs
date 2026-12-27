@@ -59,8 +59,7 @@ internal readonly record struct KnightshopperStatus(
 internal static class KnightshopperIpc
 {
     private const string InternalName = "Knightshopper";
-    private const int RequiredApiVersion = 4;
-    private const int NearestVendorApiVersion = 7;
+    private const int RequiredApiVersion = 7;
     private const int AnySubCurrency = -1;
 
     [EzIPC] private static Func<int> ApiVersion { get; set; } = null!;
@@ -83,8 +82,6 @@ internal static class KnightshopperIpc
     public static bool IsEnabled => IpcGate.IsLoaded(InternalName);
 
     public static bool IsReady => ApiVersion() >= RequiredApiVersion;
-
-    public static bool FindsVendors => ApiVersion() >= NearestVendorApiVersion;
 
     public static bool IsBusy() => IsReady && Busy();
 

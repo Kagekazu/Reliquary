@@ -285,6 +285,12 @@ namespace RelicTracker.Resources.Integrations {
             }
         }
 
+        internal static string NoSpotNearNpc {
+            get {
+                return ResourceManager.GetString("NoSpotNearNpc", resourceCulture);
+            }
+        }
+
         internal static string NoArtisanPremadeListForThisStep {
             get {
                 return ResourceManager.GetString("NoArtisanPremadeListForThisStep", resourceCulture);

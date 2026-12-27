@@ -216,4 +216,7 @@
   <data name="MappingTheRealmRouteStopped" xml:space="preserve">
     <value>도착하기 전에 MappingTheRealm 이동이 중지되었습니다.</value>
   </data>
+  <data name="NoSpotNearNpc" xml:space="preserve">
+    <value>NPC 근처에서 설 수 있는 자리를 찾지 못했습니다.</value>
+  </data>
 </root>

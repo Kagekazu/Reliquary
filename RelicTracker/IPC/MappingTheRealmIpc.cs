@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Threading;
 using ECommons.EzIpcManager;
 using RelicTracker.Resources.Integrations;
+using RelicTracker.Runner;
 
 namespace RelicTracker.IPC;
 
@@ -18,6 +19,8 @@ internal static class MappingTheRealmIpc
     [EzIPC] private static Func<uint[], MovementOptions?, Task?> PathToNearestEnpc { get; set; } = null!;
     [EzIPC] private static Func<ulong, float, float, bool, MovementOptions?, Task?> FollowObject { get; set; } = null!;
     [EzIPC] private static Func<uint, Task?> VisitWorld { get; set; } = null!;
+    [EzIPC] private static Func<Vector3, bool, float, Vector3?> GetFloor { get; set; } = null!;
+    [EzIPC] private static Func<uint, Vector3, CancellationToken, MovementOptions?, Task<bool>?> CanReach { get; set; } = null!;
     [EzIPC] private static Func<bool> IsMoving { get; set; } = null!;
     [EzIPC] private static Func<bool> IsPathfinding { get; set; } = null!;
     [EzIPC] private static Func<(uint TerritoryId, bool GroundReady, bool FlightReady, bool JumpsReady, bool IsBuilding, float Progress)> GetMeshStatus { get; set; } = null!;
@@ -38,6 +41,10 @@ internal static class MappingTheRealmIpc
     private static Func<Task?>? _teleport;
     private static bool _attacked;
     private static int _retries;
+    private const string RouteBroke = "Failed";
+    private static (Func<Task?> Start, Func<bool> LeavesZone)? _again;
+    private static readonly MovementOptions Queued = new() { QueueIfBusy = true };
+    private static CancellationTokenSource _spotWalk = new();
 
     static MappingTheRealmIpc() => EzIPC.Init(typeof(MappingTheRealmIpc), InternalName, SafeWrapper.AnyException);
 
@@ -45,13 +52,15 @@ internal static class MappingTheRealmIpc
 
     public static bool IsReady => ApiVersion() > 0 && IpcGate.HasFunction("MappingTheRealm.StopAsync");
 
-    public static bool CanVisitWorlds => IsReady && IpcGate.HasFunction("MappingTheRealm.VisitWorld");
-
     public static bool VisitingWorld { get => field && IsTravelling(); private set; }
 
     public static Func<long>? TeleportPause { get; set; }
 
     public static Func<bool> InCombat { get; set; } = () => Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat];
+
+    public static Func<uint> Zone { get; set; } = () => Svc.ClientState.TerritoryType;
+
+    public static Func<Func<Task>, Task> OnFramework { get; set; } = work => Svc.Framework.Run(work);
 
     public static bool Pausing => _next is not null && _pausedUntil != 0;
 
@@ -74,33 +83,51 @@ internal static class MappingTheRealmIpc
     public static bool TryVisitWorld(uint worldId, out string? error) =>
         VisitingWorld = TryRoute(() => VisitWorld(worldId), out error, LeavesZone);
 
-    public static bool TryTravelTo(uint territoryId, uint dataId, out string? error) =>
-        TryRoute(() => PathToInteractableById(territoryId, dataId, 0f, null), out error, () => LeavesFor(territoryId));
+    public static Vector3? Floor(Vector3 point) => GetFloor(point, false, StandingSpot.Reach);
+
+    public static bool TryTravelToNpc(uint territoryId, uint dataId, Vector3? seen, Func<IEnumerable<Vector3>> spots, out string? error) =>
+        TryRoute(() => WalkToSpot(territoryId, dataId, seen, spots), out error, () => LeavesFor(territoryId));
+
+    private static Task WalkToSpot(uint territoryId, uint dataId, Vector3? seen, Func<IEnumerable<Vector3>> spots)
+    {
+        _spotWalk = new();
+        var token = _spotWalk.Token;
+        return OnFramework(() => StandingSpot.Walk(
+            () => Started(seen is { } position ? PathToArea(territoryId, position, StandingSpot.LookRange, true, Queued)
+                : PathToInteractableById(territoryId, dataId, StandingSpot.LookRange, Queued)),
+            spots,
+            spot => CanReach(territoryId, spot, token, Queued) ?? Task.FromResult(false),
+            spot => Started(PathToArea(territoryId, spot, StandingSpot.Reach, true, Queued with { StayInZone = true, LandAndDismount = true })),
+            IntegrationsStrings.NoSpotNearNpc, token));
+    }
+
+    private static Task Started(Task? route) =>
+        route ?? Task.FromException(new InvalidOperationException(IntegrationsStrings.MappingTheRealmDidntStartTheRoute));
 
     public static bool TryTravelToObject(uint territoryId, Vector3 position, uint dataId, float range, out string? error) =>
-        TryRoute(() => PathToInteractable(territoryId, position, dataId, range, null), out error, () => LeavesFor(territoryId));
+        TryRoute(() => PathToInteractable(territoryId, position, dataId, range, Queued), out error, () => LeavesFor(territoryId));
 
     public static bool TryTravelToArea(uint territoryId, Vector3 center, float radius, out string? error, bool includeHeight = false, bool land = false) =>
-        TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, land ? new() { LandAndDismount = true } : null), out error, () => LeavesFor(territoryId));
+        TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, land ? Queued with { LandAndDismount = true } : Queued), out error, () => LeavesFor(territoryId));
 
     public static bool TryWalkTo(uint territoryId, Vector3 center, float radius, out string? error, bool includeHeight = false) =>
-        TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, new() { StayInZone = true, UseMount = false, UseFlight = false, UseAetherytes = false, UseAethernet = false, UseWarps = false, UseChocoboPorter = false }), out error);
+        TryRoute(() => PathToArea(territoryId, center, radius, includeHeight, Queued with { StayInZone = true, UseMount = false, UseFlight = false, UseAetherytes = false, UseAethernet = false, UseWarps = false, UseChocoboPorter = false }), out error);
 
     public static bool TryApproach(ulong objectId, float reach, float gap, out string? error) =>
-        TryRoute(() => FollowObject(objectId, reach, gap, true, null), out error);
+        TryRoute(() => FollowObject(objectId, reach, gap, true, Queued), out error);
 
     public static bool TryTravelToTerritory(uint territoryId, out string? error) =>
-        TryRoute(() => PathToTerritory(territoryId, null), out error, () => LeavesFor(territoryId));
+        TryRoute(() => PathToTerritory(territoryId, Queued), out error, () => LeavesFor(territoryId));
 
     public static bool TryTravelToNearestObject(uint[] dataIds, out string? error) =>
-        TryRoute(() => PathToNearestEobj(dataIds, null), out error, LeavesZone);
+        TryRoute(() => PathToNearestEobj(dataIds, Queued), out error, LeavesZone);
 
     public static bool TryTravelToNearestNpc(uint[] dataIds, out string? error) =>
-        TryRoute(() => PathToNearestEnpc(dataIds, null), out error, LeavesZone);
+        TryRoute(() => PathToNearestEnpc(dataIds, Queued), out error, LeavesZone);
 
     private static bool LeavesZone() => true;
 
-    private static bool LeavesFor(uint territory) => territory != Svc.ClientState.TerritoryType;
+    private static bool LeavesFor(uint territory) => territory != Zone();
 
     private static bool TryRoute(Func<Task?> start, out string? error, Func<bool>? teleports = null)
     {
@@ -122,6 +149,7 @@ internal static class MappingTheRealmIpc
         var leaves = TeleportPause is not null && teleports?.Invoke() == true;
         var pause = leaves ? TeleportPause!() : 0;
         (_teleport, _attacked, _retries) = (leaves ? start : null, false, 0);
+        _again = teleports is null ? null : (start, teleports);
         _pausedUntil = pause > 0 || (leaves && InCombat()) ? Environment.TickCount64 + pause : 0;
         if (_pausedUntil != 0 || Stopping || SomeoneWalks)
         {
@@ -181,10 +209,20 @@ internal static class MappingTheRealmIpc
             }
         }
 
+        if (_again is { } trip && _route is { IsFaulted: true } broken)
+        {
+            _again = null;
+            if (broken.Exception!.GetBaseException().Data["MappingTheRealm.Code"] is RouteBroke && !InCombat() && !trip.LeavesZone())
+            {
+                (_route, _next, _pausedUntil, _walkWaitUntil) = (null, trip.Start, 0, null);
+                return true;
+            }
+        }
+
         return _route is { IsCompleted: false };
     }
 
-    public static string? RouteError() => _nextError ?? _route switch
+    public static string? RouteError() => IsTravelling() ? null : _nextError ?? _route switch
     {
         { IsFaulted: true } route => route.Exception?.GetBaseException().Message,
         { IsCanceled: true } => IntegrationsStrings.MappingTheRealmRouteStopped,
@@ -196,7 +234,8 @@ internal static class MappingTheRealmIpc
     public static void StopOurs()
     {
         var route = _route;
-        (_next, _nextError, _route, _teleport) = (null, null, null, null);
+        (_next, _nextError, _route, _teleport, _again) = (null, null, null, null, null);
+        _spotWalk.Cancel();
         if (route is { IsCompleted: false })
         {
             (_stopped, _stoppedAt) = (route, Environment.TickCount64);
@@ -207,6 +246,7 @@ internal static class MappingTheRealmIpc
     // From MappingTheRealm's docs/MovementOptions.cs (via Questionable); null leaves its own settings.
     internal sealed record MovementOptions
     {
+        public bool? QueueIfBusy { get; init; }
         public bool? StayInZone { get; init; }
         public bool? LandAndDismount { get; init; }
         public string? Profile { get; init; }

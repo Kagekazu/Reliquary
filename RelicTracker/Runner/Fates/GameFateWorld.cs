@@ -22,7 +22,7 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
     private readonly HashSet<ushort> noStartNpcLogged = [];
 
     private const uint DismountGeneralAction = 23;
-    private const float TalkReach = 3f;
+    private const float SpotReach = 8f;
     private const float HandInReach = 7f;
     private const long AnswerWithinMs = 10_000;
 
@@ -66,8 +66,9 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
 
     public string? TravelToZone(uint territory) => MappingTheRealmIpc.TryTravelToTerritory(territory, out var error) ? null : error;
 
-    public string? TravelToFate(uint territory, Vector3 position, float radius, bool includeHeight) =>
-        MappingTheRealmIpc.TryTravelToArea(territory, position, radius, out var error, includeHeight, land: true) ? null : error;
+    public string? TravelToFate(uint territory, Vector3 center, float radius) =>
+        MappingTheRealmIpc.TryTravelToArea(territory, StandingSpot.Within(center, radius / 4, Random.Shared), Math.Min(SpotReach, radius / 4), out var error,
+            includeHeight: true, land: true) ? null : error;
 
     public void FollowEscort(ushort fate, Vector3 spot, float reach, float gap)
     {
@@ -130,7 +131,7 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
 
             if (Vector3.Distance(player.Position, waiting.Position) > waiting.Radius / 2)
             {
-                return MappingTheRealmIpc.TryTravelToArea(Territory, waiting.Position, waiting.Radius / 2, out var error, includeHeight: true) ? null : error;
+                return TravelToFate(Territory, waiting.Position, waiting.Radius);
             }
 
             if (noStartNpcLogged.Add(fate))
@@ -148,10 +149,12 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
             return null;
         }
 
-        if (GenericHelpers.TryGetAddonMaster<AddonMaster.SelectYesno>("SelectYesno", out var question) && question.IsAddonReady)
+        var window = YesNoWindow.FromNpc();
+        if (window != null)
         {
             if (Environment.TickCount64 - talkedAt <= AnswerWithinMs)
             {
+                var question = new AddonMaster.SelectYesno((nint)window);
                 Svc.Log.Information($"[Reliquary] Starting FATE {fate} at {npc.Name}: \"{question.Text}\"");
                 question.Yes();
                 talkedAt = Environment.TickCount64;
@@ -165,20 +168,9 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
             return null;
         }
 
-        if (Vector3.Distance(npc.Position, player.Position) - npc.HitboxRadius - player.HitboxRadius > TalkReach)
+        if (!NpcTrip.InReach(npc))
         {
-            if (npc.ObjectKind == ObjectKind.EventNpc)
-            {
-                return MappingTheRealmIpc.TryTravelToObject(Territory, npc.Position, npc.BaseId, 0, out var error) ? null : error;
-            }
-
-            return MappingTheRealmIpc.TryTravelToArea(Territory, npc.Position, TalkReach - 1, out var areaError, includeHeight: true) ? null : areaError;
-        }
-
-        if (Mounted)
-        {
-            Dismount();
-            return null;
+            return NpcTrip.GoTo(Territory, npc.BaseId, () => Svc.Objects.SearchById(npc.GameObjectId));
         }
 
         if (!GenericHelpers.IsOccupied())

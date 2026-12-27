@@ -60,10 +60,10 @@ public sealed unsafe class GameMapWorld(uint map, uint rank, Func<uint> reward, 
 
     public string? TravelToSpot() =>
         Spot() is not { } target ? RelicsStrings.MapNoSpot
-        : MappingTheRealmIpc.TryTravelToArea(target.Territory, target.Position, SpotRadius, out var error) ? null : error;
+        : MappingTheRealmIpc.TryTravelToArea(target.Territory, target.Position, SpotRadius, out var error, land: true) ? null : error;
 
     public string? TravelToCoffer() =>
-        Coffer() is { } coffer && !MappingTheRealmIpc.TryTravelToArea(Svc.ClientState.TerritoryType, coffer.Position, CofferReach, out var error, includeHeight: true) ? error : null;
+        Coffer() is { } coffer && !MappingTheRealmIpc.TryTravelToArea(Svc.ClientState.TerritoryType, coffer.Position, CofferReach, out var error, includeHeight: true, land: true) ? error : null;
 
     public bool Travelling => MappingTheRealmIpc.IsTravelling();
 

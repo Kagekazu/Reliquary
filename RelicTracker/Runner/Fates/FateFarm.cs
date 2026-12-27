@@ -18,7 +18,7 @@ public interface IFateWorld
     IReadOnlyList<FateInfo> Fates { get; }
     ushort CurrentFate { get; }
     string? TravelToZone(uint territory);
-    string? TravelToFate(uint territory, Vector3 position, float radius, bool includeHeight);
+    string? TravelToFate(uint territory, Vector3 center, float radius);
     void FollowEscort(ushort fate, Vector3 spot, float reach, float gap);
     Vector3? EscortNpc(ushort fate);
     bool MobsNear(ushort fate, Vector3 spot, float range);
@@ -64,7 +64,7 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
     private const long DismountMs = 1_000;
     public const int BookFatesPerZone = 4;
     public const long LeadInWaitMs = 5 * 60_000;
-    private const float Middle = 5f;
+    private const int MaxFateTrips = 5;
     private const long StartTimeoutMs = 2 * 60_000;
     private const long StartStepMs = 1_000;
     private const long SkipTalkMs = 500;
@@ -82,7 +82,7 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
     private long phaseStarted;
     private long quietSince = -1;
     private ushort target;
-    private ushort middleBlocked;
+    private (ushort Fate, int Trips) unreached;
     private readonly Dictionary<ushort, long> skippedUntil = [];
     private readonly HashSet<uint> looked = [];
     private ushort fought;
@@ -319,13 +319,7 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
                 {
                     quietSince = -1;
                     target = fate.Id;
-                    var inside = fate.Radius / 2;
-                    var again = fate.Id == middleBlocked;
-                    var away = Vector3.Distance(world.PlayerPosition, fate.Position);
-                    // A radius that already covers the player ends the route at once, hanging in the air above the FATE.
-                    var retry = away < inside ? away / 2 : inside;
-                    // Without the height, a route ends at once on a ledge above the FATE, again and again.
-                    if (world.TravelToFate(CurrentZone, fate.Position, again ? retry : Math.Min(Middle, inside), again) is { } error)
+                    if (world.TravelToFate(CurrentZone, fate.Position, fate.Radius) is { } error)
                     {
                         Fail(FarmFailure.Travel, error);
                         break;
@@ -418,18 +412,22 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
                 }
                 else if (!world.Travelling && now - phaseStarted > 5_000)
                 {
-                    if (middleBlocked == target && !world.InCombat && world.TravelError is { } unreachable)
+                    if (!world.InCombat && world.TravelError is { } unreachable)
                     {
-                        if (only?.Contains(target) == true)
+                        unreached = (target, unreached.Fate == target ? unreached.Trips + 1 : 1);
+                        if (unreached.Trips >= MaxFateTrips)
                         {
-                            Fail(FarmFailure.Travel, unreachable);
-                            break;
-                        }
+                            unreached = default;
+                            if (only?.Contains(target) == true)
+                            {
+                                Fail(FarmFailure.Travel, unreachable);
+                                break;
+                            }
 
-                        Skip(target, now);
+                            Skip(target, now);
+                        }
                     }
 
-                    middleBlocked = target;
                     Next(Phase.Pick, now);
                 }
 

@@ -69,9 +69,6 @@ public sealed class RelicTrackerPlugin(IDalamudPluginInterface pluginInterface) 
         Svc.GameInventory.InventoryChanged += pluginUi.OnInventoryChanged;
         Resources.Localization.Changed += pluginUi.OnLanguageChanged;
         Svc.Framework.Update += pluginUi.OnFrameworkUpdate;
-#if DEBUG
-        LeveRecorder.Start();
-#endif
 
         foreach (var commandName in CommandNames)
         {
@@ -123,9 +120,6 @@ public sealed class RelicTrackerPlugin(IDalamudPluginInterface pluginInterface) 
             }
         }
 
-#if DEBUG
-        LeveRecorder.Stop();
-#endif
         contextMenu?.Dispose();
         Resources.Localization.Changed -= RefreshCommandHelp;
         foreach (var commandName in CommandNames)

@@ -15,7 +15,7 @@ using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 namespace RelicTracker.Runner;
 
 // AtkValue layout: IDA 0x140C9A930, 0x1412C4130, 0x1412C49F0.
-public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price = 0, bool atSight = false) : ITradeWorld
+public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price = 0) : ITradeWorld
 {
     private const int RowCount = 4;
     private const int Prices = 456;
@@ -23,10 +23,7 @@ public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price =
     private const int RowIndexes = 1310;
     private const int DialogReceivedItem = 8;
 
-    public string? StartTravel() =>
-        atSight && Npc() is { } seen
-            ? MappingTheRealmIpc.TryTravelToObject(territory, seen.Position, npc, 0f, out var error) ? null : error
-            : MappingTheRealmIpc.TryTravelTo(territory, npc, out error) ? null : error;
+    public string? StartTravel() => NpcTrip.GoTo(territory, npc);
 
     public bool Travelling => MappingTheRealmIpc.IsTravelling();
 
@@ -36,7 +33,7 @@ public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price =
 
     public bool Interact()
     {
-        if (Npc() is not { } target)
+        if (NpcTrip.Nearby(npc) is not { } target)
         {
             return false;
         }
@@ -248,9 +245,6 @@ public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price =
             CloseShop();
         }
     }
-
-    private Dalamud.Game.ClientState.Objects.Types.IGameObject? Npc() =>
-        Svc.Objects.FirstOrDefault(obj => obj.BaseId == npc && obj.IsTargetable);
 
     private static T? Open<T>(string name) where T : class, IAddonMasterBase =>
         GenericHelpers.TryGetAddonMaster<T>(name, out var window) && window.IsAddonReady ? window : null;
