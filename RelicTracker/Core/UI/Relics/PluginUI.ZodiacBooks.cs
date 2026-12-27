@@ -162,7 +162,7 @@ public sealed partial class PluginUI
             return (actions, manual);
         }
 
-        if (AtmasOf(atma).All(weapon => ZodiacProgress.RelicRow(weapon) != current.RelicId))
+        if (ZodiacProgress.IsForOtherWeapon(current, book, AtmasOf(atma).Select(ZodiacProgress.RelicRow)))
         {
             manual.Add(Loc.Format(RelicsStrings.ZodiacBookOtherWeapon, SheetText<Lumina.Excel.Sheets.EventItem>(book.EventItem, row => row.Name)));
             return (actions, manual);
@@ -328,7 +328,7 @@ public sealed partial class PluginUI
         }
 
         if (!objectivesLeft && !(PoeticsHeld() < PoeticsPerBook && PlanTomestoneRun(PoeticsTomestone, actions))
-            && BuyBookAction(atma, manual, current.NoteId) is { } next)
+            && BuyBookAction(atma, manual, (current.NoteId, current.RelicId)) is { } next)
         {
             actions.Add(next);
         }
@@ -336,7 +336,7 @@ public sealed partial class PluginUI
         return (actions, manual);
     }
 
-    private StepAction? BuyBookAction(uint atma, List<ManualStep> manual, uint finishedNote = 0)
+    private StepAction? BuyBookAction(uint atma, List<ManualStep> manual, (uint Note, uint Relic) finished = default)
     {
         var paladin = atma == CurtanaAtma;
         var (weapon, category) = ZodiacOverlap.NextBook(
@@ -374,10 +374,11 @@ public sealed partial class PluginUI
             || TextMatches(categoryText.Value, entry)
             || (kindText is { } kind && TextMatches(kind, entry));
 
-        // Only while no book or the finished one is held: the other yes/no here discards the held book.
-        bool IsBuyQuestion(string shown) => (ZodiacProgress.CurrentBook() is not { } held || held.NoteId == finishedNote) && TextMatches(question.Value, shown);
+        bool Held() => ZodiacProgress.CurrentBook() is { } held && (held.NoteId, held.RelicId) != finished;
 
-        bool Held() => ZodiacProgress.CurrentBook() is { } held && held.NoteId != finishedNote;
+        // Only while no book or the finished one is held: the other yes/no here discards the held book.
+        bool IsBuyQuestion(string shown) => !Held() && TextMatches(question.Value, shown);
+
         return RunAction(
             RelicsStrings.RunnerGetBook,
             () => new TalkTrade(new GameTradeWorld(GJusana, MorDhona), MappingTheRealmIpc.TripClock, IsMenuEntry, string.Empty, IsBuyQuestion, Held, menuHandler: BookTalk),
@@ -419,30 +420,15 @@ public sealed partial class PluginUI
 
     private StepAction BookFatesAction(List<BookFate> fates, Func<bool> done)
     {
-        var leadIns = LeadIns(Listed(fates));
-        var only = WorthDoing(fates);
         var world = new GameFateWorld(catalog.Farming!.EscortRule, Gear);
-        FateFarm Stay() => new(world, MappingTheRealmIpc.TripClock, () => BookFateZones(fates), done, only, RunnerLog, leadIns: leadIns);
-        if (config.HopWorldsForFates && MappingTheRealmIpc.IsReady)
-        {
-            return RunAction(
-                RelicsStrings.RunnerBookFates,
-                () => new FateWorldTour(new GameWorldTravel(), () => Environment.TickCount64, GameWorldTravel.OtherWorlds(), () => BookFateZones(fates), done,
-                    (zone, home) => new FateFarm(world, MappingTheRealmIpc.TripClock, () => BookFateZones(fates).Contains(zone) ? [zone] : [],
-                        () => done() || !BookFateZones(fates).Contains(zone), only, RunnerLog, home ? FateFarm.BookQuietMs : FateWorldTour.LookMs, leadIns),
-                    Stay, RunnerLog),
-                done,
-                tour => tour.Error ?? (tour.FailedFarm is { } farm ? FarmFailureText(farm) : null),
-                tour => tour.Visiting != 0 ? Loc.Format(RelicsStrings.RunnerTravelTo, WorldName(tour.Visiting))
-                    : tour.Farm is { } farm ? BookFateStatus(fates, farm, tour.WorldComesNext ? RelicsStrings.FarmWaitingNextWorld : null) : null);
-        }
-
-        return RunAction(
+        return FatesAction(
             RelicsStrings.RunnerBookFates,
-            Stay,
+            () => BookFateZones(fates),
             done,
-            FarmFailureText,
-            farm => BookFateStatus(fates, farm));
+            FateFarm.BookQuietMs,
+            FateWorldTour.LookMs,
+            (zones, checkMs) => new(world, MappingTheRealmIpc.TripClock, zones, only: WorthDoing(fates), log: RunnerLog, checkMs: checkMs, leadIns: LeadIns(Listed(fates))),
+            (farm, _, waiting) => BookFateStatus(fates, farm, waiting));
     }
 
     private string BookFateStatus(List<BookFate> fates, FateFarm farm, string? waiting = null) => farm.CurrentFate != 0

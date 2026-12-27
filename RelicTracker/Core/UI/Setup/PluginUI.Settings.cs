@@ -28,9 +28,9 @@ public sealed partial class PluginUI
 
         Widgets.Section(SetupStrings.SectionRunning);
         DrawRunSettings();
+        DrawWorldHopping();
 
         Widgets.Section(GameText.Name("Zodiac"));
-        DrawWorldHopping();
         var withBooks = config.ZodiacWithBooks;
         if (Widgets.CheckRow(SetupStrings.ZodiacWithBooks, ref withBooks, SetupStrings.ZodiacWithBooksTooltip))
         {

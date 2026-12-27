@@ -160,10 +160,10 @@
     <value>Jedes Relikt</value>
   </data>
   <data name="HopWorldsForFates" xml:space="preserve">
-    <value>FATEs der Tafel auf anderen Welten suchen</value>
+    <value>FATEs auf anderen Welten suchen</value>
   </data>
   <data name="HopWorldsForFatesTooltip" xml:space="preserve">
-    <value>Wenn einer Tafel nur noch FATEs fehlen und nach 5 ruhigen Minuten pro Gebiet keiner davon läuft, besucht Reliquary andere Welten, um sie zu suchen: zuerst dein Datenzentrum, dann den Rest deiner Region. Sind die FATEs erledigt, kehrt es auf die Welt zurück, auf der es angefangen hat. Jeder Besuch kostet Gil für Teleports. Hältst du es unterwegs an, bleibst du auf der jeweiligen Welt.</value>
+    <value>Läuft keiner der FATEs, die du brauchst, besucht Reliquary andere Welten, um sie zu suchen: zuerst dein Datenzentrum, dann den Rest deiner Region. Vorher wartet es in jedem Gebiet, das du noch brauchst: je 1 ruhige Minute für Beute wie Atma, je 5 für eine Tafel, der nur noch FATEs fehlen. Ist alles erledigt, kehrt es auf die Welt zurück, auf der es angefangen hat. Jeder Besuch kostet Gil für Teleports. Hältst du es unterwegs an, bleibst du auf der jeweiligen Welt.</value>
   </data>
   <data name="FarmTomestones" xml:space="preserve">
     <value>Fehlende Allagische Steine farmen</value>

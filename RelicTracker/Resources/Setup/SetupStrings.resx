@@ -189,10 +189,10 @@
     <value>Every relic</value>
   </data>
   <data name="HopWorldsForFates" xml:space="preserve">
-    <value>Look for book FATEs on other worlds</value>
+    <value>Look for FATEs on other worlds</value>
   </data>
   <data name="HopWorldsForFatesTooltip" xml:space="preserve">
-    <value>When a book only has FATEs left and none is up after 5 quiet minutes per zone, Reliquary visits other worlds to look for them: your data center first, then the rest of your region. It goes back to the world it started on once the FATEs are done. Every visit costs teleport gil, and if you stop it on the way, you stay on that world.</value>
+    <value>When none of the FATEs you need is up, Reliquary visits other worlds to look for them: your data center first, then the rest of your region. Before it leaves, it waits in every zone you still need: 1 quiet minute each for drops such as Atma, 5 for an Animus book that only has FATEs left. It goes back to the world it started on once it's done. Every visit costs teleport gil, and if you stop it on the way, you stay on that world.</value>
   </data>
   <data name="FarmTomestones" xml:space="preserve">
     <value>Farm tomestones when you are short</value>

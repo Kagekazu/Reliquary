@@ -360,12 +360,33 @@ public sealed partial class PluginUI
         _ => null,
     };
 
-    private StepAction FarmAction(string what, IReadOnlyList<(string Name, uint Zone)> drops, Func<IReadOnlyList<uint>> zonesLeft) => RunAction(
+    private StepAction FarmAction(string what, IReadOnlyList<(string Name, uint Zone)> drops, Func<IReadOnlyList<uint>> zonesLeft) => FatesAction(
         Loc.Format(RelicsStrings.RunnerFarmFates, what),
-        () => new FateFarm(new GameFateWorld(catalog.Farming!.EscortRule, Gear), MappingTheRealmIpc.TripClock, zonesLeft, log: RunnerLog),
+        zonesLeft,
         () => zonesLeft().Count == 0,
-        FarmFailureText,
-        farm => $"{FarmNow(farm)}\n{FateFarm.Overview(drops, farm.ZonesLeft, farm.CurrentZone, ZoneName(farm.CurrentZone))}");
+        FateFarm.ZoneQuietMs,
+        FateFarm.ZoneQuietMs,
+        (zones, checkMs) => new(new GameFateWorld(catalog.Farming!.EscortRule, Gear), MappingTheRealmIpc.TripClock, zones, log: RunnerLog, checkMs: checkMs),
+        (farm, left, waiting) => $"{FarmNow(farm, waiting)}\n{FateFarm.Overview(drops, left, farm.CurrentZone, ZoneName(farm.CurrentZone))}");
+
+    private StepAction FatesAction(string label, Func<IReadOnlyList<uint>> zones, Func<bool> done, long homeQuietMs, long awayQuietMs,
+        Func<Func<IReadOnlyList<uint>>, long?, FateFarm> create, Func<FateFarm, IReadOnlyList<uint>, string?, string> status)
+    {
+        FateFarm Stay() => create(zones, null);
+        if (config.HopWorldsForFates && MappingTheRealmIpc.IsReady)
+        {
+            return RunAction(
+                label,
+                () => new FateWorldTour(new GameWorldTravel(), () => Environment.TickCount64, GameWorldTravel.OtherWorlds(), zones, done,
+                    (zone, home) => create(() => zones().Contains(zone) ? [zone] : [], home ? homeQuietMs : awayQuietMs), Stay, RunnerLog),
+                done,
+                tour => tour.Error ?? (tour.FailedFarm is { } farm ? FarmFailureText(farm) : null),
+                tour => tour.Visiting != 0 ? Loc.Format(RelicsStrings.RunnerTravelTo, WorldName(tour.Visiting))
+                    : tour.Farm is { } farm ? status(farm, tour.ZonesLeft, tour.WorldComesNext ? RelicsStrings.FarmWaitingNextWorld : null) : null);
+        }
+
+        return RunAction(label, Stay, done, FarmFailureText, farm => status(farm, farm.ZonesLeft, null));
+    }
 
     private static string FarmNow(FateFarm farm, string? waiting = null)
     {

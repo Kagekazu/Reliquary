@@ -52,7 +52,7 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
 {
     public const int MinSecondsLeft = 120;
     public const int MaxProgress = 70;
-    private const long ZoneQuietMs = 60_000;
+    public const long ZoneQuietMs = 60_000;
     public const long BookQuietMs = 5 * 60_000;
     private const long TravelTimeoutMs = 10 * 60_000;
     private const long DoneCheckMs = 1_000;

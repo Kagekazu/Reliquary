@@ -66,6 +66,8 @@ public static unsafe class ZodiacProgress
         && Enumerable.Range(0, book.Fates.Count).All(progress.FateDone)
         && Enumerable.Range(0, book.Leves.Count).All(progress.LeveDone);
 
+    public static bool IsForOtherWeapon(Book progress, ZodiacBook book, IEnumerable<uint> relics) => !Finished(progress, book) && !relics.Contains(progress.RelicId);
+
     public static uint RelicRow(uint atmaWeapon) =>
         GameSheets.English<Lumina.Excel.Sheets.Relic>().FirstOrDefault(relic => relic.ItemAtma.RowId == atmaWeapon).RowId;
 

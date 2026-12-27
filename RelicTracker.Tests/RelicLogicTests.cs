@@ -40,6 +40,10 @@ public class RelicLogicTests
         Assert.True(ZodiacProgress.Finished(Progress(30, All), book));
         Assert.False(ZodiacProgress.Finished(Progress(29, All), book));
         Assert.False(ZodiacProgress.Finished(Progress(30, All & ~(1u << 8)), book));
+
+        Assert.False(ZodiacProgress.IsForOtherWeapon(Progress(30, All), book, [2]));
+        Assert.True(ZodiacProgress.IsForOtherWeapon(Progress(29, All), book, [2]));
+        Assert.False(ZodiacProgress.IsForOtherWeapon(Progress(29, All), book, [2, 1]));
     }
 
     [Fact]

@@ -16,6 +16,7 @@ public sealed class FateWorldTour(IWorldTravel travel, Func<long> clockMs, IRead
 {
     public const long LookMs = 2 * 60_000;
     private const long SettleMs = 5_000;
+    private const long ZonesCheckMs = 1_000;
     private const int MaxRefusals = 3;
 
     private readonly Queue<uint> worlds = new(others);
@@ -25,6 +26,7 @@ public sealed class FateWorldTour(IWorldTravel travel, Func<long> clockMs, IRead
     private bool leftHome;
     private int refusals;
     private long settledAt;
+    private long nextZonesCheck;
 
     public bool Finished { get; private set; }
 
@@ -32,7 +34,9 @@ public sealed class FateWorldTour(IWorldTravel travel, Func<long> clockMs, IRead
 
     public uint Visiting { get; private set; }
 
-    public bool WorldComesNext => worlds.Count > 0 && zones().All(seen.Contains);
+    public IReadOnlyList<uint> ZonesLeft { get; private set; } = [];
+
+    public bool WorldComesNext => worlds.Count > 0 && ZonesLeft.All(seen.Contains);
 
     public FateFarm? Farm { get; private set; }
 
@@ -58,9 +62,16 @@ public sealed class FateWorldTour(IWorldTravel travel, Func<long> clockMs, IRead
         }
 
         // The book can read as empty for a moment after a transfer, which looks like a finished one.
-        if (clockMs() < settledAt)
+        var now = clockMs();
+        if (now < settledAt)
         {
             return;
+        }
+
+        if (now >= nextZonesCheck)
+        {
+            nextZonesCheck = now + ZonesCheckMs;
+            ZonesLeft = zones();
         }
 
         if (Farm is { } farm)

@@ -1088,6 +1088,32 @@ public class FateFarmTests
     }
 
     [Fact]
+    public void AFarmForDropsHopsAfterAQuietMinuteAndGoesHomeWithTheLastDrop()
+    {
+        var world = new FakeWorld();
+        var travel = new FakeTravel();
+        List<uint> left = [134, 135];
+        var tour = new FateWorldTour(travel, () => now, [2], () => [.. left], () => left.Count == 0,
+            (zone, _) => new FateFarm(world, () => now, () => left.Contains(zone) ? [zone] : [], checkMs: FateFarm.ZoneQuietMs),
+            () => throw new InvalidOperationException());
+        tour.Start();
+        Run(tour, 5_000);
+        Assert.Equal((134u, false), (tour.Farm!.CurrentZone, tour.WorldComesNext));
+
+        left.Remove(135);
+        Run(tour, 2_000);
+        Assert.Equal([134u], tour.ZonesLeft);
+        Assert.Equal((1u, true), (travel.World, tour.WorldComesNext));
+
+        Run(tour, FateFarm.ZoneQuietMs);
+        Assert.Equal(2u, travel.World);
+
+        left.Clear();
+        Run(tour, 10_000);
+        Assert.Equal((true, 1u), (tour.Finished, travel.World));
+    }
+
+    [Fact]
     public void AHomeThatRefusesDoesntHoldTheRunUp()
     {
         var travel = new FakeTravel { Closed = [1] };
