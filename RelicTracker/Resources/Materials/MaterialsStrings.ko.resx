@@ -259,6 +259,15 @@
   <data name="GatherAll" xml:space="preserve">
     <value>모두 채집</value>
   </data>
+  <data name="FarmAll" xml:space="preserve">
+    <value>모두 파밍</value>
+  </data>
+  <data name="FarmNeedsWeapon" xml:space="preserve">
+    <value>{1} 파밍을 하려면 {0} 무기를 지니고 있어야 하며, 해당 직업의 장비 세트가 필요합니다.</value>
+  </data>
+  <data name="FarmNeedsJob" xml:space="preserve">
+    <value>{1} 파밍을 하려면 레벨 {0} 이상인 전투 직업의 장비 세트가 필요합니다.</value>
+  </data>
   <data name="StagesLeft" xml:space="preserve">
     <value>남은 단계</value>
   </data>

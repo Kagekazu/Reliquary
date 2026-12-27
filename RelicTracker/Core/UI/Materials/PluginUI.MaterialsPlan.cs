@@ -316,6 +316,9 @@ public sealed partial class PluginUI
                 }
 
                 break;
+            case MaterialGroup.Duties:
+                DrawFarmActions(line, rows, $"{scope}: {title}");
+                break;
         }
     }
 
@@ -372,7 +375,7 @@ public sealed partial class PluginUI
         ImGui.Spacing();
     }
 
-    private void DrawRunButton(string label, string runTitle, Func<List<StepAction>> actions, bool sameLine = true)
+    private void DrawRunButton(string label, string runTitle, Func<List<StepAction>> actions, bool sameLine = true, List<ManualStep>? manual = null)
     {
         if (sameLine)
         {
@@ -387,11 +390,11 @@ public sealed partial class PluginUI
             if (clicked)
             {
                 var planned = actions();
-                if (planned.Count > 0)
+                if (planned.Count > 0 || manual is { Count: > 0 })
                 {
                     chainLine = null;
                     stepRunnerTitle = runTitle;
-                    StartRun($"materials|{runTitle}", planned, []);
+                    StartRun($"materials|{runTitle}", planned, manual ?? []);
                 }
             }
         }

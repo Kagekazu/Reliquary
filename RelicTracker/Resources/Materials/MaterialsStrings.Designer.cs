@@ -207,6 +207,24 @@ namespace RelicTracker.Resources.Materials {
             }
         }
 
+        internal static string FarmAll {
+            get {
+                return ResourceManager.GetString("FarmAll", resourceCulture);
+            }
+        }
+
+        internal static string FarmNeedsJob {
+            get {
+                return ResourceManager.GetString("FarmNeedsJob", resourceCulture);
+            }
+        }
+
+        internal static string FarmNeedsWeapon {
+            get {
+                return ResourceManager.GetString("FarmNeedsWeapon", resourceCulture);
+            }
+        }
+
         internal static string FindAMaterial {
             get {
                 return ResourceManager.GetString("FindAMaterial", resourceCulture);

@@ -259,6 +259,15 @@
   <data name="GatherAll" xml:space="preserve">
     <value>Tout récolter</value>
   </data>
+  <data name="FarmAll" xml:space="preserve">
+    <value>Tout farmer</value>
+  </data>
+  <data name="FarmNeedsWeapon" xml:space="preserve">
+    <value>Pour farmer pour {1}, il vous faut une arme {0} sur vous et une tenue pour son job.</value>
+  </data>
+  <data name="FarmNeedsJob" xml:space="preserve">
+    <value>Pour farmer pour {1}, il vous faut une tenue pour un job de combat de niveau {0} ou plus.</value>
+  </data>
   <data name="StagesLeft" xml:space="preserve">
     <value>Stades restants</value>
   </data>

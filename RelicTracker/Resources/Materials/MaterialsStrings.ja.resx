@@ -259,6 +259,15 @@
   <data name="GatherAll" xml:space="preserve">
     <value>すべて採集</value>
   </data>
+  <data name="FarmAll" xml:space="preserve">
+    <value>すべて周回</value>
+  </data>
+  <data name="FarmNeedsWeapon" xml:space="preserve">
+    <value>{1}のために周回するには、{0}の武器を持ち歩き、そのジョブのギアセットを用意してください。</value>
+  </data>
+  <data name="FarmNeedsJob" xml:space="preserve">
+    <value>{1}のために周回するには、レベル{0}以上の戦闘ジョブのギアセットが必要です。</value>
+  </data>
   <data name="StagesLeft" xml:space="preserve">
     <value>残りの段階</value>
   </data>

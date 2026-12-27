@@ -140,6 +140,20 @@ public class BundledDataTests
     }
 
     [Fact]
+    public void EveryMaterialFarmAllCollectsHasAFarmStage()
+    {
+        var farming = Load<FateFarming>("fate_farming.json");
+        var lines = Load<List<RelicLine>>("relic_lines.json");
+        var rows = Load<Dictionary<string, List<ExpansionMaterialRow>>>("tool_extra_materials.json")
+            .SelectMany(pair => pair.Value.Where(row => row.Obtain == "content" && !row.OneTime && (farming.Items.ContainsKey(row.ItemId) || farming.Duties.ContainsKey(row.ItemId)))
+                .Select(row => (Expansion: pair.Key, Step: row.Step!.Trim())))
+            .ToArray();
+        Assert.Equal(12, rows.Count(row => row.Step == "Atma"));
+        Assert.All(rows, row => Assert.Contains(lines, line => line.Expansion == row.Expansion
+            && farming.Steps.TryGetValue(line.CollectType, out var steps) && steps.ContainsKey(row.Step)));
+    }
+
+    [Fact]
     public void EveryCountedMaterialBelongsToARelicStage()
     {
         var lines = Load<List<RelicLine>>("relic_lines.json");

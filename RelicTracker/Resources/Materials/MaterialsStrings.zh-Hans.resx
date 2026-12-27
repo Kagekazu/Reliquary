@@ -259,6 +259,15 @@
   <data name="GatherAll" xml:space="preserve">
     <value>全部采集</value>
   </data>
+  <data name="FarmAll" xml:space="preserve">
+    <value>全部刷取</value>
+  </data>
+  <data name="FarmNeedsWeapon" xml:space="preserve">
+    <value>要刷取 {1} 的材料，需要随身携带一把 {0} 武器，并有对应职业的套装。</value>
+  </data>
+  <data name="FarmNeedsJob" xml:space="preserve">
+    <value>要刷取 {1} 的材料，需要一个 {0} 级以上战斗职业的套装。</value>
+  </data>
   <data name="StagesLeft" xml:space="preserve">
     <value>剩余阶段</value>
   </data>

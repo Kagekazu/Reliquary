@@ -259,6 +259,15 @@
   <data name="GatherAll" xml:space="preserve">
     <value>Gather all</value>
   </data>
+  <data name="FarmAll" xml:space="preserve">
+    <value>Farm all</value>
+  </data>
+  <data name="FarmNeedsWeapon" xml:space="preserve">
+    <value>To farm for {1}, have a {0} weapon with you and a gearset for its job.</value>
+  </data>
+  <data name="FarmNeedsJob" xml:space="preserve">
+    <value>To farm for {1}, you need a gearset for a combat job at level {0} or higher.</value>
+  </data>
   <data name="StagesLeft" xml:space="preserve">
     <value>Stages left</value>
   </data>
