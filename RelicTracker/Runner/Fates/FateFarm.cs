@@ -84,6 +84,7 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
     private ushort target;
     private ushort middleBlocked;
     private readonly Dictionary<ushort, long> skippedUntil = [];
+    private readonly HashSet<uint> looked = [];
     private ushort fought;
     private long foughtSince;
     private int progress;
@@ -673,14 +674,16 @@ public sealed class FateFarm(IFateWorld world, Func<long> clockMs, Func<IReadOnl
 
     private void NextZone(long now)
     {
-        if (checkMs is not null)
+        looked.Add(CurrentZone);
+        List<uint> next = checkMs is null ? [.. ZonesLeft] : [.. ZonesLeft.Except(looked)];
+        if (next.Count == 0)
         {
             checkOver = true;
             StopFight();
             return;
         }
 
-        CurrentZone = order.SkipWhile(zone => zone != CurrentZone).Skip(1).Concat(order).FirstOrDefault(ZonesLeft.Contains, ZonesLeft[0]);
+        CurrentZone = order.SkipWhile(zone => zone != CurrentZone).Skip(1).Concat(order).FirstOrDefault(next.Contains, next[0]);
         quietSince = -1;
         travelStarted = false;
         Next(Phase.Zone, now);

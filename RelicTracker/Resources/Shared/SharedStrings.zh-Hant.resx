@@ -24,6 +24,12 @@
   <data name="OpenMainWindow" xml:space="preserve">
     <value>開啟主視窗</value>
   </data>
+  <data name="ShowSmallWindow" xml:space="preserve">
+    <value>縮小此視窗</value>
+  </data>
+  <data name="ShowFullWindow" xml:space="preserve">
+    <value>顯示完整視窗</value>
+  </data>
   <data name="CloseSetup" xml:space="preserve">
     <value>關閉設定</value>
   </data>

@@ -398,6 +398,9 @@
   <data name="RunnerFarmFates" xml:space="preserve">
     <value>{0}을(를) 위해 돌발 임무 파밍</value>
   </data>
+  <data name="RunnerOpenCoffer" xml:space="preserve">
+    <value>{0} 열기</value>
+  </data>
   <data name="RunnerEquip" xml:space="preserve">
     <value>{0} 장비</value>
   </data>

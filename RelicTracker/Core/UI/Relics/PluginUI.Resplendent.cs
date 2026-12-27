@@ -52,9 +52,8 @@ public sealed partial class PluginUI
         }
 
         var crafts = ComponentChain.CraftsLeft(Tiers(), Finals(), entry.Need, entry.BestReward);
-        manual.AddRange(MissingForCraft(CraftMaterials(entry.Tiers.Select((tier, index) => (tier.Component, (int)crafts[index])), job,
-                itemId => entry.Tiers.Any(tier => tier.Material == itemId) ? int.MaxValue / 2 : 0))
-            .Select(what => new ManualStep(Loc.Format(RelicsStrings.RunnerManualGet, what))));
+        manual.AddRange(CraftMaterialsToGet(CraftMaterials(entry.Tiers.Select((tier, index) => (tier.Component, (int)crafts[index])), job,
+            itemId => entry.Tiers.Any(tier => tier.Material == itemId) ? int.MaxValue / 2 : 0)));
         if (manual.Count > 0)
         {
             return (actions, manual);

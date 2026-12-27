@@ -291,6 +291,12 @@ Ctrl을 누른 채 클릭하면 이 캐릭터의 표시를 지웁니다. 소지�
   <data name="CommandSetup" xml:space="preserve">
     <value>설정을 엽니다</value>
   </data>
+  <data name="CommandAlexandrite" xml:space="preserve">
+    <value>{0}을(를) {1}개가 될 때까지 모읍니다. 숫자를 붙이면 개수를 바꿀 수 있습니다(예: /reliquary alexandrite 50)</value>
+  </data>
+  <data name="AlexandriteNeedsJob" xml:space="preserve">
+    <value>보물지도를 파내려면 레벨 {0} 이상의 전투 잡이 필요합니다.</value>
+  </data>
   <data name="CommandStop" xml:space="preserve">
     <value>Reliquary가 하고 있는 작업을 멈춥니다</value>
   </data>

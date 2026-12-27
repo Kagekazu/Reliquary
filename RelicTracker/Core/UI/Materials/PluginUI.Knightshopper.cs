@@ -4,6 +4,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using RelicTracker.Resources;
 using RelicTracker.Resources.Materials;
 using RelicTracker.Runner;
+using RelicTracker.Runner.Shopping;
 
 namespace RelicTracker;
 
@@ -83,33 +84,12 @@ public sealed partial class PluginUI
         }
     }
 
-    // Each action tracks its own purchase: the Materials tab clears the shared one when it sees it finish.
-    private static StepAction KnightshopperAction(string label, KnightshopperCurrency currency, Func<(uint ItemId, uint Quantity)[]> targets, Func<bool> isDone)
-    {
-        Guid? operation = null;
-        KnightshopperStatus? last = null;
-        return new(
-            label,
-            () =>
-            {
-                var started = KnightshopperIpc.TryStartItems(currency, WithStorage(targets()), out var id, out var message);
-                operation = started ? id : null;
-                last = null;
-                return started ? null : message;
-            },
-            () => operation is { } id
-                && (last = KnightshopperIpc.GetStatus(id) ?? (KnightshopperIpc.IsReady ? last : null)) is { State: KnightshopperPurchaseState.Running or KnightshopperPurchaseState.CancellationRequested },
-            isDone,
-            () =>
-            {
-                if (operation is { } id)
-                {
-                    KnightshopperIpc.Cancel(id);
-                }
-            },
-            null,
-            () => last is { Message.Length: > 0 } failed ? Loc.Format(MaterialsStrings.KnightshopperFailed, failed.Message) : null);
-    }
+    private static StepAction KnightshopperAction(string label, KnightshopperCurrency currency, Func<(uint ItemId, uint Quantity)[]> targets, Func<bool> isDone) => RunAction(
+        label,
+        () => new ShoppingTrip(new GameShopWorld(currency), () => Environment.TickCount64,
+            WithStorage([.. targets().Where(target => GetOnCharacterItemCount(target.ItemId) < target.Quantity)])),
+        isDone,
+        trip => trip.Error);
 
     private bool DrawKnightshopperProgress()
     {

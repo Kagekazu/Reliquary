@@ -227,11 +227,13 @@ public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price =
     // Close(true) leaves the shop open and the player stuck in the conversation.
     public void CloseShop()
     {
-        if (Shop(out var addon))
+        if (Shop(out var addon) || Ready("SelectIconString", out addon) || Ready("SelectString", out addon))
         {
             Callback.Fire(addon, true, -1);
         }
     }
+
+    public bool Occupied => GenericHelpers.IsOccupied();
 
     public bool IsOpen => ShopOpen || QuestionText is not null || ListEntries is not null;
 
@@ -241,13 +243,9 @@ public sealed unsafe class GameTradeWorld(uint npc, uint territory, uint price =
         {
             AnswerYesNo(false);
         }
-        else if (ShopOpen)
+        else
         {
             CloseShop();
-        }
-        else if (Ready("SelectIconString", out var list) || Ready("SelectString", out list))
-        {
-            Callback.Fire(list, true, -1);
         }
     }
 

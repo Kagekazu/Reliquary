@@ -53,6 +53,12 @@
   <data name="OpenMainWindow" xml:space="preserve">
     <value>메인 창 열기</value>
   </data>
+  <data name="ShowSmallWindow" xml:space="preserve">
+    <value>이 창 작게 보기</value>
+  </data>
+  <data name="ShowFullWindow" xml:space="preserve">
+    <value>전체 창 보기</value>
+  </data>
   <data name="CloseSetup" xml:space="preserve">
     <value>설정 닫기</value>
   </data>

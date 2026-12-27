@@ -311,8 +311,8 @@ public sealed partial class PluginUI
                         break;
                     }
 
-                    var catchIt = Loc.Format(RelicsStrings.RunnerCatchCollectable, what);
-                    manual.Add(WahToolsIpc.IsReady ? catchIt : NeedsPlugin(catchIt, "WahTools"));
+                    manual.Add(ToGet(itemId, item.Name, remaining, () => StepItemLeft(line, stepName, slot, itemId), WahToolsIpc.IsReady ? null : "WahTools",
+                        caught => Loc.Format(RelicsStrings.RunnerCatchCollectable, caught)));
                     break;
                 case "fish" when item.Resolved && WahToolsIpc.IsReady:
                     fish.Add(FishAction(itemId, remaining, what, () => StepItemRemaining(line, stepName, slot, itemId) == 0));
@@ -377,10 +377,8 @@ public sealed partial class PluginUI
                         "buy" when !KnightshopperIpc.IsReady && KnightshopperIpc.CurrencyOf(item.ObtainVia) is not null => "Knightshopper",
                         _ => null,
                     };
-                    var task = item.Obtain == "buy" && item.ObtainVia is { } via
-                        ? Loc.Format(RelicsStrings.RunnerManualBuy, what, MaterialObtain.Name(via))
-                        : Loc.Format(RelicsStrings.RunnerManualGet, what);
-                    manual.Add(plugin is null ? task : NeedsPlugin(task, plugin));
+                    manual.Add(ToGet(itemId, item.Name, remaining, () => StepItemLeft(line, stepName, slot, itemId), plugin,
+                        item.Obtain == "buy" && item.ObtainVia is { } via ? bought => Loc.Format(RelicsStrings.RunnerManualBuy, bought, MaterialObtain.Name(via)) : null));
                     break;
             }
         }
@@ -451,8 +449,7 @@ public sealed partial class PluginUI
                 }
 
                 var job = CraftJob(line, slot);
-                manual.AddRange(MissingForCraft(CraftMaterials(CraftTargets(line, stepName, slot), job, itemId => listed.GetValueOrDefault(itemId)))
-                    .Select(what => new ManualStep(Loc.Format(RelicsStrings.RunnerManualGet, what))));
+                manual.AddRange(CraftMaterialsToGet(CraftMaterials(CraftTargets(line, stepName, slot), job, itemId => listed.GetValueOrDefault(itemId))));
                 crafts.Add(WithCraftPrep(new(
                     Loc.Format(RelicsStrings.RunnerCraft, string.Join(", ", products.Select(item => item.Name))),
                     () => ArtisanIpc.TryStartRelicToolList(stepName, craftSlot, out var error) ? null : error,
@@ -467,8 +464,8 @@ public sealed partial class PluginUI
             {
                 foreach (var craft in products)
                 {
-                    var task = Loc.Format(RelicsStrings.RunnerManualGet, $"{craft.Need - craft.Owned:N0} × {craft.Name}");
-                    manual.Add((!isTools || slot <= 7) && !ArtisanIpc.SupportsRelicToolLists ? NeedsPlugin(task, "Artisan") : task);
+                    manual.Add(ToGet(craft.ItemId, craft.Name, craft.Need - craft.Owned, () => StepItemLeft(line, stepName, slot, craft.ItemId),
+                        (!isTools || slot <= 7) && !ArtisanIpc.SupportsRelicToolLists ? "Artisan" : null));
                 }
             }
         }
@@ -575,14 +572,14 @@ public sealed partial class PluginUI
         if (upgrade == 0)
         {
             ToolLines.TryGetValue(line.CollectType, out var toolLine);
-            if (toolLine is not null && GetOnCharacterItemCount(toolLine.Coffer) > 0)
-            {
-                manual.Add(Loc.Format(RelicsStrings.OpenToolCoffer, ItemDisplayNames.Resolve(toolLine.Coffer)));
-                return;
-            }
-
             if (toolLine is not null && line.Steps.IndexOf(stepName) == 0)
             {
+                if (GetOnCharacterItemCount(toolLine.Coffer) > 0)
+                {
+                    AddOpenCoffer(line, slot, toolLine.Coffer, turnIn);
+                    return;
+                }
+
                 PlanBuyTool(line, slot, 0, toolLine.BaseToolCurrency, turnIn, manual);
                 return;
             }
@@ -699,8 +696,28 @@ public sealed partial class PluginUI
             () => StepDoneNow(line, slot, tier) || (givesCoffer && IsQuestDone(upgrade + 65536u))), line.RelicId(slot, tier)));
         if (givesCoffer)
         {
-            manual.Add(Loc.Format(RelicsStrings.OpenToolCoffer, ItemDisplayNames.Resolve(coffer)));
+            AddOpenCoffer(line, slot, coffer, turnIn);
         }
+    }
+
+    private void AddOpenCoffer(RelicLine line, int slot, uint coffer, List<StepAction> actions)
+    {
+        var name = ItemDisplayNames.Resolve(coffer);
+        actions.Add(DismountAction());
+        actions.Add(RetryAction(Loc.Format(RelicsStrings.RunnerOpenCoffer, name), () => OpenCoffer(coffer, line.JobList.ElementAtOrDefault(slot)),
+            () => StepDoneNow(line, slot, 0), Loc.Format(RelicsStrings.OpenToolCoffer, name), CofferRetryMs));
+    }
+
+    private static unsafe bool OpenCoffer(uint coffer, Job job)
+    {
+        // The coffer gives the tool of the class that opens it, so another class would waste it.
+        if (!IsOnJob(job) || GetOnCharacterItemCount(coffer) == 0 || ECommons.GenericHelpers.IsOccupied() || Svc.Objects.LocalPlayer is null or { IsCasting: true })
+        {
+            return false;
+        }
+
+        FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentInventoryContext.Instance()->UseItem(coffer);
+        return true;
     }
 
     private bool PlanItemQuests(StepQuests quests, uint upgrade, List<StepAction> turnIn, List<ManualStep> manual)
@@ -857,6 +874,7 @@ public sealed partial class PluginUI
         [206] = "Nexus", // Mmmmmm, Soulglazed Relics
         [356] = "Zodiac", // Wherefore Art Thou, Zodiac
         [560] = "Zeta", // Rise and Shine
+        [3849] = "Augmented Dragonsung", // Work It Harder, Make It Better
     };
 
     private bool PlanPrerequisites(
@@ -939,6 +957,11 @@ public sealed partial class PluginUI
     private uint StepItemRemaining(RelicLine line, string stepName, int slot, uint itemId)
     {
         InvalidateOwnedCountCache();
+        return StepItemLeft(line, stepName, slot, itemId);
+    }
+
+    private uint StepItemLeft(RelicLine line, string stepName, int slot, uint itemId)
+    {
         foreach (var item in GetStepItems(line, stepName, slot))
         {
             if (item.ItemId == itemId)

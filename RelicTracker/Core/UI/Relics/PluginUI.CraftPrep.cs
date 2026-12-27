@@ -74,6 +74,10 @@ public sealed partial class PluginUI
     private static List<string> MissingForCraft(IEnumerable<CraftPlan.Material> materials) =>
         [.. materials.Where(material => material.Source == CraftPlan.ESource.Missing).Select(MaterialText)];
 
+    private static IEnumerable<ManualStep> CraftMaterialsToGet(IEnumerable<CraftPlan.Material> materials) =>
+        materials.Where(material => material.Source == CraftPlan.ESource.Missing).Select(material => ToGet(material.ItemId, ItemDisplayNames.Resolve(material.ItemId), (uint)material.Amount,
+            () => (uint)Math.Clamp(material.Total - (int)GetOnCharacterItemCount(material.ItemId), 0, material.Amount)));
+
     private static string MaterialText(CraftPlan.Material material) => $"{material.Amount:N0} × {ItemDisplayNames.Resolve(material.ItemId)}";
 
     private IEnumerable<(uint ItemId, int Missing)> CraftTargets(RelicLine line, string stepName, int slot) =>

@@ -1,3 +1,5 @@
+using System.Numerics;
+using System.Threading;
 using ECommons.EzIpcManager;
 using RelicTracker.Resources;
 using RelicTracker.Resources.Integrations;
@@ -58,10 +60,14 @@ internal static class KnightshopperIpc
 {
     private const string InternalName = "Knightshopper";
     private const int RequiredApiVersion = 4;
+    private const int NearestVendorApiVersion = 7;
+    private const int AnySubCurrency = -1;
 
     [EzIPC] private static Func<int> ApiVersion { get; set; } = null!;
     [EzIPC("IsBusy")] private static Func<bool> Busy { get; set; } = null!;
     [EzIPC("Purchase.StartItems")] private static Func<int, (uint ItemId, uint Quantity)[], (int Result, Guid Operation, string Message)> StartItems { get; set; } = null!;
+    [EzIPC("Purchase.StartItemFromVendor")] private static Func<int, uint, uint, uint, (int Result, Guid Operation, string Message)> StartItemFromVendor { get; set; } = null!;
+    [EzIPC("Vendor.FindClosestVendor", wrapper: SafeWrapper.None)] private static Func<int, uint, int, CancellationToken, Task<(uint VendorId, uint ShopId, uint ActorId, uint TerritoryId, Vector3 Position, int SubCurrency)?>> FindClosestVendor { get; set; } = null!;
     [EzIPC("Purchase.GetStatus", wrapper: SafeWrapper.None)] private static Func<Guid, (int State, int Index, int Total, uint ItemId, string Message)> PurchaseStatus { get; set; } = null!;
     [EzIPC("Purchase.Cancel")] private static Func<Guid, bool> CancelPurchase { get; set; } = null!;
     [EzIPC("List.SyncShoppingList", wrapper: SafeWrapper.None)] private static Func<int, string, (uint ItemId, uint Quantity)[], (int Result, Guid ListId, string Message)> SyncShoppingList { get; set; } = null!;
@@ -78,7 +84,22 @@ internal static class KnightshopperIpc
 
     public static bool IsReady => ApiVersion() >= RequiredApiVersion;
 
+    public static bool FindsVendors => ApiVersion() >= NearestVendorApiVersion;
+
     public static bool IsBusy() => IsReady && Busy();
+
+    public static async Task<uint?> NearestVendor(KnightshopperCurrency currency, uint item)
+    {
+        try
+        {
+            return (await FindClosestVendor((int)currency, item, AnySubCurrency, CancellationToken.None).ConfigureAwait(false))?.VendorId;
+        }
+        catch (Exception ex)
+        {
+            Svc.Log.Debug(ex, $"[Reliquary] Knightshopper found no nearest vendor for {item}.");
+            return null;
+        }
+    }
 
     // With this on, stored items count toward the totals it buys up to; its IPC doesn't say whether it is on.
     public static bool CountsStorage()
@@ -106,7 +127,8 @@ internal static class KnightshopperIpc
         KnightshopperCurrency currency,
         (uint ItemId, uint Quantity)[] items,
         out Guid operation,
-        out string message)
+        out string message,
+        uint vendor = 0)
     {
         operation = Guid.Empty;
         if (!IsReady)
@@ -115,7 +137,7 @@ internal static class KnightshopperIpc
             return false;
         }
 
-        var response = StartItems((int)currency, items);
+        var response = vendor == 0 ? StartItems((int)currency, items) : StartItemFromVendor((int)currency, items[0].ItemId, items[0].Quantity, vendor);
         if ((KnightshopperStartResult)response.Result is not KnightshopperStartResult.Started and var refused)
         {
             message = DescribeStartFailure(refused, response.Message);

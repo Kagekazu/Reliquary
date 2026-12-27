@@ -261,6 +261,12 @@
   <data name="CommandSetup" xml:space="preserve">
     <value>Öffnet die Einstellungen</value>
   </data>
+  <data name="CommandAlexandrite" xml:space="preserve">
+    <value>Sammelt {0}, bis du {1} hast. Für eine andere Menge eine Zahl anhängen, zum Beispiel /reliquary alexandrite 50</value>
+  </data>
+  <data name="AlexandriteNeedsJob" xml:space="preserve">
+    <value>Zum Ausgraben von Schatzkarten brauchst du einen Kampfjob ab Stufe {0}.</value>
+  </data>
   <data name="CommandStop" xml:space="preserve">
     <value>Stoppt, was Reliquary gerade macht</value>
   </data>

@@ -290,6 +290,12 @@
   <data name="CommandSetup" xml:space="preserve">
     <value>打开设置</value>
   </data>
+  <data name="CommandAlexandrite" xml:space="preserve">
+    <value>收集{0}直到持有{1}个。加上数字可以改变数量,例如 /reliquary alexandrite 50</value>
+  </data>
+  <data name="AlexandriteNeedsJob" xml:space="preserve">
+    <value>挖掘藏宝图需要{0}级以上的战斗职业。</value>
+  </data>
   <data name="CommandStop" xml:space="preserve">
     <value>停止 Reliquary 正在做的事</value>
   </data>

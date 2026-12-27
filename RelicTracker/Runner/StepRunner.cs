@@ -20,7 +20,15 @@ public enum ManualKind
     OldRelicGone,
 }
 
-public readonly record struct ManualStep(string Text, string? Plugin = null, ManualKind Kind = ManualKind.Task)
+public sealed record ItemToGet(uint Id, Func<uint> Left, Func<uint, string> Text)
+{
+    // A chain drops the to-dos it already lists, and two plans never share their delegates.
+    public bool Equals(ItemToGet? other) => other?.Id == Id;
+
+    public override int GetHashCode() => Id.GetHashCode();
+}
+
+public readonly record struct ManualStep(string Text, string? Plugin = null, ManualKind Kind = ManualKind.Task, ItemToGet? Item = null)
 {
     public static implicit operator ManualStep(string text) => new(text);
 

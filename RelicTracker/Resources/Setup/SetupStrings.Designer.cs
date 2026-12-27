@@ -57,6 +57,18 @@ namespace RelicTracker.Resources.Setup {
             }
         }
 
+        internal static string CommandAlexandrite {
+            get {
+                return ResourceManager.GetString("CommandAlexandrite", resourceCulture);
+            }
+        }
+
+        internal static string AlexandriteNeedsJob {
+            get {
+                return ResourceManager.GetString("AlexandriteNeedsJob", resourceCulture);
+            }
+        }
+
         internal static string CommandStop {
             get {
                 return ResourceManager.GetString("CommandStop", resourceCulture);

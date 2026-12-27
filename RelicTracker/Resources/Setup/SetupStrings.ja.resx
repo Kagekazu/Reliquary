@@ -291,6 +291,12 @@ Ctrlを押しながらクリックすると、このキャラクターのチェ�
   <data name="CommandSetup" xml:space="preserve">
     <value>設定を開きます</value>
   </data>
+  <data name="CommandAlexandrite" xml:space="preserve">
+    <value>{0}を{1}個になるまで集めます。数を付けると個数を変えられます(例: /reliquary alexandrite 50)</value>
+  </data>
+  <data name="AlexandriteNeedsJob" xml:space="preserve">
+    <value>宝の地図を掘るには、レベル{0}以上の戦闘ジョブが必要です。</value>
+  </data>
   <data name="CommandStop" xml:space="preserve">
     <value>Reliquaryの処理を止めます</value>
   </data>

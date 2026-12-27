@@ -394,6 +394,9 @@
   <data name="RunnerFarmFates" xml:space="preserve">
     <value>Farm FATEs for {0}</value>
   </data>
+  <data name="RunnerOpenCoffer" xml:space="preserve">
+    <value>Open {0}</value>
+  </data>
   <data name="RunnerEquip" xml:space="preserve">
     <value>Equip {0}</value>
   </data>

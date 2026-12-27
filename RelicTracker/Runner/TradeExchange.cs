@@ -15,6 +15,7 @@ public interface ITradeWorld
     bool RequestOpen => false;
     uint FillRequest() => 0;
     void CloseShop();
+    bool Occupied => false;
     void StopTravel();
     IReadOnlyList<string>? ListEntries { get; }
     bool SelectListEntry(int index);
@@ -220,11 +221,12 @@ public sealed class TradeExchange(
 
                 break;
             case Phase.Close:
-                if (!world.ShopOpen || elapsed > StepTimeoutMs)
+                // The shop hides while the NPC talks and comes back after, which would block the next step.
+                if ((!world.ShopOpen && !world.Occupied) || elapsed > StepTimeoutMs)
                 {
                     Next(Phase.Done);
                 }
-                else if (!SkipTalk() && Due())
+                else if (!SkipTalk() && (world.ShopOpen || world.ListEntries is not null) && Due())
                 {
                     world.CloseShop();
                 }

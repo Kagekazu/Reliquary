@@ -395,6 +395,9 @@
   <data name="RunnerFarmFates" xml:space="preserve">
     <value>FATEs für {0} farmen</value>
   </data>
+  <data name="RunnerOpenCoffer" xml:space="preserve">
+    <value>{0} öffnen</value>
+  </data>
   <data name="RunnerEquip" xml:space="preserve">
     <value>{0} ausrüsten</value>
   </data>

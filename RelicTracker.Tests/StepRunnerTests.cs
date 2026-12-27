@@ -212,6 +212,17 @@ public class StepRunnerTests
     }
 
     [Fact]
+    public void TheSameItemPlannedTwiceIsOneToDo()
+    {
+        static ManualStep Get(uint item, uint left) => new($"Get {left}", Item: new(item, () => left, count => $"Get {count}"));
+        List<ManualStep> listed = [Get(5, 49)];
+        Assert.Contains(Get(5, 49), listed);
+        Assert.DoesNotContain(Get(6, 49), listed);
+        Assert.DoesNotContain(Get(5, 48), listed);
+        Assert.DoesNotContain(new("Get 49"), listed);
+    }
+
+    [Fact]
     public void AWrappedActionWaitsForTheTripAndReportsAFailedOne()
     {
         FakeJob trip = new() { Busy = true }, gather = new();

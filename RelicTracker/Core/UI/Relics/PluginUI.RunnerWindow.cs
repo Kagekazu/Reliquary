@@ -1,3 +1,4 @@
+using Dalamud.Interface;
 using Genesis;
 using RelicTracker.IPC;
 using RelicTracker.Resources;
@@ -8,11 +9,33 @@ namespace RelicTracker;
 
 public sealed partial class PluginUI
 {
+    private const long LeftToGetMs = 1_000;
+
+    private readonly Dictionary<ManualStep, uint> leftToGet = [];
+    private long leftToGetTick;
+
+    public bool SmallRunner
+    {
+        get => config.SmallRunner;
+        set
+        {
+            config.SmallRunner = value;
+            config.OnSettingChanged();
+        }
+    }
+
     public void DrawRunnerWindow()
     {
+        FlushInventoryCountInvalidation();
         if (stepRunner.Key is null)
         {
             ImGui.TextColored(MutedColor, RelicsStrings.RunnerIdle);
+            return;
+        }
+
+        if (config.SmallRunner)
+        {
+            DrawSmallRunner();
             return;
         }
 
@@ -21,14 +44,7 @@ public sealed partial class PluginUI
         if (stepRunner.IsRunning)
         {
             DrawStepRunnerManual();
-            if (Widgets.DangerButton(RelicsStrings.RunnerStop + "##runner_stop"))
-            {
-                chainLine = null;
-                stepRunner.Stop();
-            }
-
-            Widgets.Tooltip(RelicsStrings.RunnerStopTooltip);
-
+            DrawRunnerStop();
             ImGui.SameLine();
             DrawRunnerOpenRelic();
             return;
@@ -42,6 +58,146 @@ public sealed partial class PluginUI
             StopStepRunner();
             RunnerWindow.IsOpen = false;
         }
+    }
+
+    private void DrawRunnerStop()
+    {
+        if (Widgets.DangerButton(RelicsStrings.RunnerStop + "##runner_stop"))
+        {
+            chainLine = null;
+            stepRunner.Stop();
+        }
+
+        Widgets.Tooltip(RelicsStrings.RunnerStopTooltip);
+    }
+
+    private void DrawSmallRunner()
+    {
+        // Any narrower and the title runs into the title bar buttons.
+        ImGui.Dummy(new System.Numerics.Vector2(ImGui.GetFontSize() * 12, 1f));
+        if (stepRunner.IsRunning)
+        {
+            DrawSmallStep(Started, AccentColor, stepRunner.CurrentLabel ?? string.Empty, Theme.Colors.Text, TimeSpan.FromMilliseconds(stepRunner.CurrentElapsedMs).ToString(@"m\:ss"));
+            if (ImGui.IsItemHovered())
+            {
+                using var tooltip = ImRaii.Tooltip();
+                ImGui.TextColored(HeaderColor, stepRunnerTitle);
+                DrawRunnerActions();
+            }
+
+            ImGui.SameLine();
+            DrawRunnerStop();
+        }
+        else if (stepRunner.FailedAction is { } failed)
+        {
+            var stopped = Loc.Format(RelicsStrings.RunnerStoppedAt, failed);
+            DrawSmallStep('×', BadColor, stopped, BadColor);
+            Widgets.Tooltip(stepRunner.Error is { } error ? Loc.Format(RelicsStrings.RunnerStoppedAtBecause, failed, error) : stopped);
+        }
+        else if (stepRunner.Finished && stepRunner.Manual.Count == 0)
+        {
+            DrawSmallStep(Done, AccentColor, RelicsStrings.RunnerDone, Theme.Colors.Text);
+        }
+
+        DrawSmallTasks();
+        if (!stepRunner.IsRunning && (stepRunner.FailedAction is not null || stepRunner.Manual.All(entry => entry.Item is null || LeftToGet(entry) == 0)))
+        {
+            DrawRunnerRestart(stepOnly: true);
+        }
+    }
+
+    private static void DrawSmallStep(char mark, System.Numerics.Vector4 markColor, string text, System.Numerics.Vector4 color, string? time = null)
+    {
+        var shown = text;
+        for (var length = text.Length; length > 0 && ImGui.CalcTextSize(shown).X > RunnerWidth * 0.75f; length--)
+        {
+            shown = text[..length].TrimEnd() + "...";
+        }
+
+        using var group = ImRaii.Group();
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextColored(markColor, mark.ToString());
+        ImGui.SameLine();
+        ImGui.TextColored(color, shown);
+        if (time is not null)
+        {
+            ImGui.SameLine();
+            ImGui.TextColored(MutedColor, time);
+        }
+    }
+
+    private void DrawSmallTasks()
+    {
+        var right = ImGui.GetCursorPosX() + RunnerWidth;
+        var icon = ImGui.GetFrameHeight();
+        var first = true;
+        foreach (var entry in stepRunner.Manual)
+        {
+            if (entry.Item is not { } item)
+            {
+                continue;
+            }
+
+            var left = LeftToGet(entry);
+            var count = left == 0 ? Done.ToString() : left.ToString("N0");
+            StartSmallTask(icon + ImGui.CalcTextSize(count).X);
+            using (ImRaii.Group())
+            {
+                DrawSeriesIcon(item.Id, icon);
+                ImGui.SameLine();
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(left == 0 ? AccentColor : Theme.Colors.Text, count);
+            }
+
+            Widgets.Tooltip(left == 0 ? ItemDisplayNames.Resolve(item.Id) : item.Text(left));
+        }
+
+        string[] tasks = [.. stepRunner.Manual.Where(entry => entry.Item is null && entry.Kind != ManualKind.TurnInAfterMaterials).Select(entry => $"{NotStarted} {entry.Text}")];
+        if (tasks.Length == 0)
+        {
+            return;
+        }
+
+        StartSmallTask(icon * 2);
+        using (ImRaii.Group())
+        {
+            ImGui.AlignTextToFramePadding();
+            using (ImRaii.PushFont(UiBuilder.IconFont))
+            {
+                ImGui.TextColored(WarningColor, FontAwesomeIcon.ExclamationTriangle.ToIconString());
+            }
+
+            ImGui.SameLine();
+            ImGui.TextColored(WarningColor, tasks.Length.ToString());
+        }
+
+        Widgets.Tooltip(string.Join("\n", tasks.Prepend(RelicsStrings.RunnerStillYours)));
+
+        void StartSmallTask(float width)
+        {
+            if (!first)
+            {
+                ImGui.SameLine(0f, ImGui.GetFontSize());
+                if (ImGui.GetCursorPosX() + ImGui.GetStyle().ItemSpacing.X + width > right)
+                {
+                    ImGui.NewLine();
+                }
+            }
+
+            first = false;
+        }
+    }
+
+    private uint LeftToGet(ManualStep entry)
+    {
+        var now = Environment.TickCount64;
+        if (now - leftToGetTick >= LeftToGetMs)
+        {
+            leftToGetTick = now;
+            leftToGet.Clear();
+        }
+
+        return leftToGet.TryGetValue(entry, out var left) ? left : leftToGet[entry] = entry.Item?.Left() ?? 0;
     }
 
     public void OnRunnerWindowClosed()
@@ -84,7 +240,10 @@ public sealed partial class PluginUI
         ImGui.TextColored(WarningColor, RelicsStrings.RunnerStillYours);
         foreach (var line in stepRunner.Manual)
         {
-            DrawRunnerRow(NotStarted, WarningColor, line.Text, Theme.Colors.Text, ImGui.GetCursorPosX() + RunnerWidth);
+            var got = line.Item is not null && LeftToGet(line) == 0;
+            DrawRunnerRow(got ? Done : NotStarted, got ? AccentColor : WarningColor,
+                line.Item is not { } item ? line.Text : got ? ItemDisplayNames.Resolve(item.Id) : item.Text(LeftToGet(line)),
+                got ? AccentColor : Theme.Colors.Text, ImGui.GetCursorPosX() + RunnerWidth);
         }
 
         ImGui.Spacing();
@@ -209,7 +368,7 @@ public sealed partial class PluginUI
             }
         }
 
-        if (status.Groups.Count == 0)
+        if (status.Groups.Count == 0 || config.SmallRunner)
         {
             return;
         }
@@ -232,7 +391,7 @@ public sealed partial class PluginUI
                 : null;
     }
 
-    private void DrawRunnerRestart()
+    private void DrawRunnerRestart(bool stepOnly = false)
     {
         if (RunnerRelic() is not var (line, slot) || slot >= line.JobList.Count)
         {
@@ -254,7 +413,15 @@ public sealed partial class PluginUI
                 }
             }
 
-            ImGui.SameLine();
+            if (!stepOnly)
+            {
+                ImGui.SameLine();
+            }
+        }
+
+        if (stepOnly)
+        {
+            return;
         }
 
         DrawFinishRelicButton(line, job, slot, ownership, rightAligned: false);

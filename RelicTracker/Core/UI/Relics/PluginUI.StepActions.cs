@@ -47,6 +47,18 @@ public sealed partial class PluginUI
 
     private static ManualStep NeedsPlugin(string task, string plugin) => new(Loc.Format(RelicsStrings.RunnerNeedsPlugin, task, plugin), plugin);
 
+    private static ManualStep ToGet(uint item, string name, uint amount, Func<uint> left, string? plugin = null, Func<string, string>? task = null)
+    {
+        string Text(uint count)
+        {
+            var what = $"{count:N0} × {name}";
+            var text = task is null ? Loc.Format(RelicsStrings.RunnerManualGet, what) : task(what);
+            return plugin is null ? text : NeedsPlugin(text, plugin).Text;
+        }
+
+        return new(Text(amount), plugin, Item: item == 0 ? null : new(item, left, Text));
+    }
+
     private static string LoopOutcome(ProgressLoop loop) =>
         loop.Error ?? (loop.Manual.Count > 0 ? string.Join("\n", loop.Manual) : RelicsStrings.RunnerNoProgress);
 

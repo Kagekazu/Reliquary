@@ -16,6 +16,7 @@ public sealed partial class PluginUI
 {
     private const long GearRetryMs = 10_000;
     private const long GearAttemptMs = 1_000;
+    private const long CofferRetryMs = 30_000;
     private const long GearBackMs = 60_000;
     private const int OccultLevel = 100;
     private const ushort MainHand = 0;

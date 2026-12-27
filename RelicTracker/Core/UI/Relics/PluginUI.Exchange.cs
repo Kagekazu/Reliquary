@@ -74,7 +74,7 @@ public sealed partial class PluginUI
             }
             else
             {
-                manual.Add(Loc.Format(RelicsStrings.RunnerManualGet, what));
+                manual.Add(ToGet(item, ItemDisplayNames.Resolve(item), (uint)left, () => (uint)Math.Max(0, gathered.Need - (int)GetOnCharacterItemCount(item))));
                 blocked = true;
             }
         }

@@ -291,6 +291,12 @@ Maintenez Ctrl et cliquez pour les supprimer pour ce personnage. Les objets que 
   <data name="CommandSetup" xml:space="preserve">
     <value>Ouvre les réglages</value>
   </data>
+  <data name="CommandAlexandrite" xml:space="preserve">
+    <value>Récolte {0} jusqu'à ce que vous en ayez {1}. Ajoutez un nombre pour une autre quantité, par exemple /reliquary alexandrite 50</value>
+  </data>
+  <data name="AlexandriteNeedsJob" xml:space="preserve">
+    <value>Il vous faut un job de combat de niveau {0} ou plus pour déterrer les cartes au trésor.</value>
+  </data>
   <data name="CommandStop" xml:space="preserve">
     <value>Arrête ce que fait Reliquary</value>
   </data>

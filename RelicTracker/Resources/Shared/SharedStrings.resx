@@ -53,6 +53,12 @@
   <data name="OpenMainWindow" xml:space="preserve">
     <value>Open the main window</value>
   </data>
+  <data name="ShowSmallWindow" xml:space="preserve">
+    <value>Make this window small</value>
+  </data>
+  <data name="ShowFullWindow" xml:space="preserve">
+    <value>Show the full window</value>
+  </data>
   <data name="CloseSetup" xml:space="preserve">
     <value>Close Setup</value>
   </data>

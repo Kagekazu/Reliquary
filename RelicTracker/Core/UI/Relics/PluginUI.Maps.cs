@@ -2,6 +2,7 @@ using ECommons.ExcelServices;
 using RelicTracker.IPC;
 using RelicTracker.Resources;
 using RelicTracker.Resources.Relics;
+using RelicTracker.Resources.Setup;
 using RelicTracker.Runner;
 using RelicTracker.Runner.Maps;
 
@@ -21,6 +22,30 @@ public sealed partial class PluginUI
     private const uint CofferQuestionAddon = 8105;
     private const uint DecipherQuest = 1211;
     private const uint MapExchangeQuest = 1462; // Celestial Radiance
+    private const int MapLevel = 50;
+    internal const uint AlexandritePerWeapon = 75;
+
+    internal static string AlexandriteHelp => Loc.Format(SetupStrings.CommandAlexandrite, ItemDisplayNames.Resolve(Alexandrite), AlexandritePerWeapon);
+
+    internal void FarmAlexandrite(uint need)
+    {
+        var job = new[] { PlayerJob.Current }.Concat(DutyGearsets().Select(set => set.Job)).FirstOrDefault(candidate => IsCombatJob(candidate) && JobLevel(candidate) >= MapLevel);
+        var problem = stepRunner.IsRunning || chainLine is not null ? RelicsStrings.RunnerAnotherStepIsRunning
+            : job == default ? Loc.Format(SetupStrings.AlexandriteNeedsJob, MapLevel)
+            : null;
+        if (problem is not null)
+        {
+            Svc.Chat.Print(problem, "Reliquary");
+            return;
+        }
+
+        List<StepAction> farms = [];
+        List<ManualStep> manual = [];
+        StepItem item = new(ItemDisplayNames.Resolve(Alexandrite), null, need, 0, 0, true);
+        PlanAlexandrite(item, job, () => GetOnCharacterItemCount(Alexandrite) >= need, farms, manual);
+        stepRunnerTitle = $"{need:N0} × {item.Name}";
+        StartRun("materials|alexandrite", farms, manual);
+    }
 
     private void PlanAlexandrite(StepItem item, Job job, Func<bool> done, List<StepAction> farms, List<ManualStep> manual)
     {
@@ -67,6 +92,11 @@ public sealed partial class PluginUI
 
             if (rank == 0 && GetOnCharacterItemCount(MysteriousMap) == 0 && !GameMapWorld.CofferLeftBehind)
             {
+                if (!IsQuestDone(MapExchangeQuest + 65536u))
+                {
+                    return (actions, [Loc.Format(RelicsStrings.RunnerDoQuest, QuestName(MapExchangeQuest))]);
+                }
+
                 if (PoeticsHeld() >= MapPoetics)
                 {
                     actions.Add(StartsWithBagSpace(BuyMapAction()));

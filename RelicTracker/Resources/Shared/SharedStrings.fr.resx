@@ -53,6 +53,12 @@
   <data name="OpenMainWindow" xml:space="preserve">
     <value>Ouvrir la fenêtre principale</value>
   </data>
+  <data name="ShowSmallWindow" xml:space="preserve">
+    <value>Réduire cette fenêtre</value>
+  </data>
+  <data name="ShowFullWindow" xml:space="preserve">
+    <value>Afficher la fenêtre complète</value>
+  </data>
   <data name="CloseSetup" xml:space="preserve">
     <value>Fermer la configuration</value>
   </data>

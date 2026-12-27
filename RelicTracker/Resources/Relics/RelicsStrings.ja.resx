@@ -398,6 +398,9 @@
   <data name="RunnerFarmFates" xml:space="preserve">
     <value>{0}のためにFATEを周回</value>
   </data>
+  <data name="RunnerOpenCoffer" xml:space="preserve">
+    <value>{0}を開ける</value>
+  </data>
   <data name="RunnerEquip" xml:space="preserve">
     <value>{0}を装備</value>
   </data>

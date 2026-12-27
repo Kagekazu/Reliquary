@@ -75,6 +75,18 @@ namespace RelicTracker.Resources.Shared {
             }
         }
 
+        internal static string ShowSmallWindow {
+            get {
+                return ResourceManager.GetString("ShowSmallWindow", resourceCulture);
+            }
+        }
+
+        internal static string ShowFullWindow {
+            get {
+                return ResourceManager.GetString("ShowFullWindow", resourceCulture);
+            }
+        }
+
         internal static string CollectionTab {
             get {
                 return ResourceManager.GetString("CollectionTab", resourceCulture);

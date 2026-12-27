@@ -290,6 +290,12 @@
   <data name="CommandSetup" xml:space="preserve">
     <value>Opens Setup</value>
   </data>
+  <data name="CommandAlexandrite" xml:space="preserve">
+    <value>Farms {0} until you hold {1}. Add a number for a different amount, such as /reliquary alexandrite 50</value>
+  </data>
+  <data name="AlexandriteNeedsJob" xml:space="preserve">
+    <value>You need a combat job at level {0} or higher to dig up treasure maps.</value>
+  </data>
   <data name="CommandStop" xml:space="preserve">
     <value>Stops what Reliquary is doing</value>
   </data>

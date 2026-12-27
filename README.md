@@ -51,13 +51,14 @@ Along the way, Reliquary also:
 - takes materials you already own from your retainers. If you're visiting another world, it goes home first
 - also goes home to gather items that only appear at certain times
 - farms in Occult Crescent in the gearset you pick under **Farm as**, for relic weapons and armor alike
-- shows what it's doing in a small window, with your progress on books, Nexus light, Mahatma, Anima density and Alexandrite
+- shows what it's doing in a small window, with your progress on books, Nexus light, Mahatma, Anima density and Alexandrite. The button in its title bar shrinks it to the current step and the items you still need, which count down as you get them
 - waits a few seconds before it teleports, and fights back if something attacks it on the way to a FATE
 - follows the NPC in escort FATEs that an Animus book asks for
 - farms tomestones with AutoDuty and Duty Support when you're short
 - repairs your gear, with your own dark matter or at the nearest repair NPC
 - skips the treasure chests in dungeons, so they don't fill your bags
 - discards the crafting materials its fights bring in, after every book and step and when your bags are nearly full, if you turn that on
+- looks for every open FATE of an Animus book before each of its dungeons and leves
 - looks for the last FATEs of an Animus book on other worlds, if you turn that on
 
 The relic page follows the job you're on, and the **Overview** tab shows every stage of every weapon and tool on all your jobs.
@@ -83,6 +84,8 @@ In **Setup** (the gear) you can also:
 - turn off tomestone farming, or turn on discarding junk and looking for FATEs on other worlds
 - do the Zodiac quests along with the Animus books, which saves up to 10 dungeon runs from your second weapon on
 
+`/reliquary alexandrite` farms Alexandrite whenever you like, until you hold 75. Add a number for a different amount, such as `/reliquary alexandrite 50`. It uses the treasure maps from Mor Dhona, so you need the quest "Celestial Radiance" to buy them.
+
 `/reliquary setup` opens Setup, `/reliquary stop` stops what it is doing, and `/reliquary help` lists all commands.
 
 The three dots next to the tabs change the look: Reliquary's own, Puni.sh, or the colors of your Dalamud theme.
@@ -98,7 +101,7 @@ You don't need these just to track your progress. Setup (the gear) lists them un
 
 | Plugin | What it does for you |
 |---|---|
-| Knightshopper | Buys materials, or saves them as a shopping list |
+| Knightshopper | Buys materials at the nearest vendor, or saves them as a shopping list |
 | Artisan | Crafts turn-ins and components |
 | Gather & Chill | Gathers materials (not released yet) |
 | WahTools | Catches fish, collectables too, and hunts the monsters in Animus books |

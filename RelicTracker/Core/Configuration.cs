@@ -73,6 +73,8 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool ShowRunnerTargets { get; set; }
 
+    public bool SmallRunner { get; set; }
+
     public ThemeChoice? SelectedTheme { get; set; }
 
     // Only read, for users who never picked a theme since there are three.

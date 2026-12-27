@@ -106,6 +106,7 @@ public class TradeExchangeTests
         }
 
         public int IgnoredCloses;
+        public bool Occupied { get; set; }
 
         public void CloseShop()
         {
@@ -235,6 +236,30 @@ public class TradeExchangeTests
         Run(trade, 5_000);
         Assert.True(trade.Finished);
         Assert.Equal((TradeFailure.None, 2, false), (trade.Failure, world.Closes, world.ShopOpen));
+    }
+
+    [Fact]
+    public void AShopThatComesBackAfterTheTradeIsClosedToo()
+    {
+        var world = new FakeWorld { AtNpc = true, ConfirmedElsewhere = true, Occupied = true };
+        var trade = Trade(world, () => world.Exchanged > 0);
+        trade.Start();
+        while (world.Exchanged == 0)
+        {
+            Run(trade, 100);
+        }
+
+        world.ShopOpen = false;
+        Run(trade, 2_000);
+        Assert.Equal((false, 0), (trade.Finished, world.Closes));
+
+        world.ShopOpen = true;
+        Run(trade, 1_000);
+        Assert.Equal((false, 1, false), (trade.Finished, world.Closes, world.ShopOpen));
+
+        world.Occupied = false;
+        Run(trade, 200);
+        Assert.Equal((true, TradeFailure.None), (trade.Finished, trade.Failure));
     }
 
     [Fact]

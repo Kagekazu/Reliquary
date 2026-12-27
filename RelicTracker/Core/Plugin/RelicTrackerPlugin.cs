@@ -170,6 +170,13 @@ public sealed class RelicTrackerPlugin(IDalamudPluginInterface pluginInterface) 
             return;
         }
 #endif
+        if (args.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var farm, var amount] && string.Equals(farm, "alexandrite", StringComparison.OrdinalIgnoreCase)
+            && uint.TryParse(amount, out var need) && need > 0)
+        {
+            pluginUi!.FarmAlexandrite(need);
+            return;
+        }
+
         var wanted = args.Trim();
         var known = Array.Find(Subcommands, entry => string.Equals(entry.Name, wanted, StringComparison.OrdinalIgnoreCase));
         (known.Run ?? PrintCommands)();
@@ -179,6 +186,7 @@ public sealed class RelicTrackerPlugin(IDalamudPluginInterface pluginInterface) 
     [
         (string.Empty, () => SetupStrings.CommandOpen, ToggleUi),
         ("setup", () => SetupStrings.CommandSetup, OpenSetup),
+        ("alexandrite", () => PluginUI.AlexandriteHelp, () => pluginUi!.FarmAlexandrite(PluginUI.AlexandritePerWeapon)),
         ("stop", () => SetupStrings.CommandStop, () => pluginUi!.StopStepRunner()),
         ("help", () => SetupStrings.CommandHelp, PrintCommands),
     ];

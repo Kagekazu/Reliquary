@@ -1071,6 +1071,12 @@ namespace RelicTracker.Resources.Relics {
             }
         }
 
+        internal static string RunnerOpenCoffer {
+            get {
+                return ResourceManager.GetString("RunnerOpenCoffer", resourceCulture);
+            }
+        }
+
         internal static string RunnerEquip {
             get {
                 return ResourceManager.GetString("RunnerEquip", resourceCulture);

@@ -47,11 +47,10 @@ public sealed partial class PluginUI
     private static bool IsDutyUnlocked(uint content) =>
         Svc.Data.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(content) is { } duty && UIState.IsInstanceContentUnlocked(duty.Content.RowId);
 
-    private static IEnumerable<(Job Job, int Id, int ItemLevel)> CombatGearsets()
-    {
-        var jobs = Svc.Data.GetExcelSheet<ClassJob>();
-        return Gearsets().Where(set => jobs.GetRowOrDefault((uint)set.Job) is { JobIndex: > 0, IsLimitedJob: false }).OrderByDescending(set => set.ItemLevel);
-    }
+    private static bool IsCombatJob(Job job) => Svc.Data.GetExcelSheet<ClassJob>().GetRowOrDefault((uint)job) is { JobIndex: > 0, IsLimitedJob: false };
+
+    private static IEnumerable<(Job Job, int Id, int ItemLevel)> CombatGearsets() =>
+        Gearsets().Where(set => IsCombatJob(set.Job)).OrderByDescending(set => set.ItemLevel);
 
     private int DutyGearset() => config.CurrentCharacterProgress() is { DutyGearset: >= 0 and var id } progress && GearsetName(id) == progress.DutyGearsetName ? id : -1;
 

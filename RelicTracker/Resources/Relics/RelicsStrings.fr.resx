@@ -398,6 +398,9 @@ Les matériaux vendus par les marchands ne sont pas inclus - achetez-les d'abord
   <data name="RunnerFarmFates" xml:space="preserve">
     <value>Farmer des ALEA pour {0}</value>
   </data>
+  <data name="RunnerOpenCoffer" xml:space="preserve">
+    <value>Ouvrir {0}</value>
+  </data>
   <data name="RunnerEquip" xml:space="preserve">
     <value>Équiper {0}</value>
   </data>

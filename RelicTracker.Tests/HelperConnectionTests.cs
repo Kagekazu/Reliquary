@@ -527,6 +527,24 @@ public class HelperConnectionTests
         KnightshopperIpc.ClearActive();
     }
 
+    [Fact]
+    public async Task ANamedVendorGetsTheOneItem()
+    {
+        Offer("Knightshopper.ApiVersion", () => 6);
+        Assert.False(KnightshopperIpc.FindsVendors);
+        Offer("Knightshopper.ApiVersion", () => 7);
+        Assert.True(KnightshopperIpc.FindsVendors);
+        Assert.Null(await KnightshopperIpc.NearestVendor(KnightshopperCurrency.Scrip, 5));
+        Offer("Knightshopper.Vendor.FindClosestVendor", (int currency, uint item, int sub, CancellationToken _) =>
+            Task.FromResult<(uint, uint, uint, uint, Vector3, int)?>((currency, item, sub) == (6, 5u, -1) ? (50, 1, 2, 819, Vector3.Zero, 0) : null));
+        Assert.Equal(50u, await KnightshopperIpc.NearestVendor(KnightshopperCurrency.Scrip, 5));
+
+        Offer("Knightshopper.Purchase.StartItemFromVendor", (int currency, uint item, uint total, uint vendor) =>
+            (currency, item, total, vendor) == (6, 5u, 9u, 50u) ? (0, Guid.NewGuid(), "ok") : (7, Guid.Empty, "wrong"));
+        Assert.True(KnightshopperIpc.TryStartItems(KnightshopperCurrency.Scrip, [(5, 9)], out _, out _, 50));
+        KnightshopperIpc.ClearActive();
+    }
+
     [Theory]
     [InlineData(true, true, true)]
     [InlineData(false, true, false)]

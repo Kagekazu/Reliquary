@@ -14,6 +14,7 @@ public interface IWorldTravel
 public sealed class FateWorldTour(IWorldTravel travel, Func<long> clockMs, IReadOnlyList<uint> others, Func<IReadOnlyList<uint>> zones, Func<bool> done,
     Func<uint, bool, FateFarm> look, Func<FateFarm> stay, Action<string>? log = null) : IRun
 {
+    public const long LookMs = 2 * 60_000;
     private const long SettleMs = 5_000;
     private const int MaxRefusals = 3;
 
