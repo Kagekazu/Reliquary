@@ -217,12 +217,12 @@ public sealed unsafe class GameLeveWorld(uint leve, Func<string, bool> isStartWa
     public void KeepFighting()
     {
         // Boss Mod won't pick a mob while the object clicked last is still the target.
-        if (InCombat && Svc.Targets.Target is { ObjectKind: ObjectKind.EventObj })
+        if (InCombat && LiveTarget.Current is { ObjectKind: ObjectKind.EventObj })
         {
             Svc.Targets.Target = null;
         }
 
-        if (Guiding && !(Svc.Targets.Target is IBattleNpc { IsDead: false } target && target.IsHostile()))
+        if (Guiding && !(LiveTarget.Current is IBattleNpc { IsDead: false } target && target.IsHostile()))
         {
             Svc.Targets.Target = FollowerThreat();
         }

@@ -97,6 +97,18 @@ public class BundledDataTests
         Assert.Equal(quest, rows.First(row => row.ItemId == item && row.Obtain == "buy").BuyAlternativeQuest);
     }
 
+    [Theory]
+    [InlineData("Animated", new uint[] { 13575, 13576 })] // Astral and Umbral Nodule
+    [InlineData("Anima", new uint[] { 13577, 13578, 13579, 13580 })] // Enchanted Rubber, Carboncoat, Divine Water, Catalyst
+    public void HoldingTheTradedAnimaItemsCoversEveryMaterial(string step, uint[] traded)
+    {
+        var sheet = new ExpansionSheet { Materials = Load<Dictionary<string, List<ExpansionMaterialRow>>>("tool_extra_materials.json")["HW"] };
+        var index = ShoppingListBuilder.BuildQuestRewardIndex(sheet);
+        var rows = sheet.Materials.Where(row => row.Step == step && string.IsNullOrEmpty(row.Role)).ToArray();
+        Assert.NotEmpty(rows);
+        Assert.All(rows, row => Assert.Equal(row.PerUnit, ShoppingListBuilder.QuestCreditFor(step, row.ItemId, 1, index, id => traded.Contains(id) ? 1u : 0u)));
+    }
+
     [Fact]
     public void ResplendentChainLoadsIntoItsRecord()
     {

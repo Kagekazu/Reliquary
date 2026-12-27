@@ -671,15 +671,23 @@ public sealed partial class PluginUI
             return;
         }
 
-        if (line.CollectType == "Anima Weapons" && stepName == "Animated")
+        if (line.CollectType == "Anima Weapons" && stepName is "Animated" or "Anima")
         {
+            var animated = stepName == "Animated";
             if (MissingForTalk() is { } missing)
             {
-                manual.Add(NeedsPlugin(Loc.Format(RelicsStrings.RunnerTradeFor, ItemDisplayNames.Resolve(Nodules[0])), missing));
+                manual.Add(NeedsPlugin(Loc.Format(RelicsStrings.RunnerTradeFor, ItemDisplayNames.Resolve((animated ? Nodules : AnimaMaterials)[0])), missing));
                 return;
             }
 
-            PlanNodules(upgrade, turnIn);
+            if (animated)
+            {
+                PlanNodules(upgrade, turnIn);
+            }
+            else
+            {
+                PlanAnimaMaterials(upgrade, turnIn);
+            }
         }
 
         if (tier > 0 && stepName == "Zodiac")

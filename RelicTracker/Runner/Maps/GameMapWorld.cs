@@ -98,7 +98,7 @@ public sealed unsafe class GameMapWorld(uint map, uint rank, Func<uint> reward, 
 
     public void TargetGuardian()
     {
-        if (Svc.Targets.Target is not IBattleNpc { IsDead: false } && Guardian() is { } guardian)
+        if (LiveTarget.Current is not IBattleNpc { IsDead: false } && Guardian() is { } guardian)
         {
             Svc.Targets.Target = guardian;
         }

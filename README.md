@@ -33,7 +33,7 @@ You always see what's left for you first, and **Stop** works at any time.
 | Relic | Reliquary does | You do |
 |---|---|---|
 | Zodiac weapons | Quests and trades, Atma, Animus books with their hunts, dungeons, FATEs and leves, Alexandrite maps, the Novus scroll and its infusions, Nexus light, Zodiac crafts with their desynthesized parts, melding the first weapon, recreating later ones, Mahatma | Buying the Novus materia on the market board, a few Zodiac craft materials that only drop from monsters or treasure maps |
-| Anima weapons | Quests with their dungeons and trials, Luminous crystals and their trade, filling the weapon with aether, tomestone and Grand Company items, Crystal Sand, growing the anima with Ulan | Earning Grand Company seals |
+| Anima weapons | Quests with their dungeons and trials, Luminous crystals and their trade, filling the weapon with aether, tomestone and Grand Company items and their trade, Crystal Sand, growing the anima with Ulan | Earning Grand Company seals |
 | Eureka weapons | Trades with Gerolt | Everything you farm inside Eureka |
 | Resistance weapons | Quests, Thavnairian Scalepowder, the memories that drop from FATEs or level 60 and 70 dungeons | Everything you farm inside Bozja |
 | Manderville weapons | Quests, materials, turn-ins, the stats on the last two | - |
@@ -59,7 +59,7 @@ Along the way, Reliquary also:
 - skips the treasure chests in dungeons, so they don't fill your bags
 - discards the crafting materials its fights bring in, after every book and step and when your bags are nearly full, if you turn that on
 - looks for every open FATE of an Animus book before each of its dungeons and leves
-- looks for the last FATEs of an Animus book on other worlds, if you turn that on
+- looks for FATEs on other worlds when none is up on yours, for drops such as Atma and for the last FATEs of an Animus book, if you turn that on
 
 The relic page follows the job you're on, and the **Overview** tab shows every stage of every weapon and tool on all your jobs.
 

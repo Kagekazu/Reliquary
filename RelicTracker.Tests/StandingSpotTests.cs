@@ -11,8 +11,8 @@ public class StandingSpotTests
 
     private static Vector3? Flat(Vector3 point) => point with { Y = 10 };
 
-    private static Vector3[] Around(int seed, Vector3[]? others = null, Func<Vector3, Vector3?>? floor = null, Func<Vector3, bool>? sees = null) =>
-        StandingSpot.Around(Npc, Player, others ?? [], floor ?? Flat, sees ?? (_ => true), random: new Random(seed));
+    private static Vector3[] Around(int seed, Vector3[]? others = null, Func<Vector3, Vector3?>? floor = null, Func<Vector3, bool>? sees = null, Func<Vector3, bool>? isLevel = null) =>
+        StandingSpot.Around(Npc, Player, others ?? [], floor ?? Flat, sees ?? (_ => true), isLevel ?? (_ => true), random: new Random(seed));
 
     [Fact]
     public void SpotsDifferAndAreInTalkingRangeOnTheSideYouComeFrom()
@@ -43,6 +43,15 @@ public class StandingSpotTests
     }
 
     [Fact]
+    public void LevelGroundComesBeforeRoom()
+    {
+        var spots = Around(1, [Npc + new Vector3(2, 0, 0)], isLevel: spot => spot.X > Npc.X);
+        var level = spots.Count(spot => spot.X > Npc.X);
+        Assert.InRange(level, 1, spots.Length - 1);
+        Assert.All(spots.Take(level), spot => Assert.True(spot.X > Npc.X));
+    }
+
+    [Fact]
     public void AnotherFloorOrNoFloorIsNoSpot()
     {
         Assert.Empty(Around(1, floor: point => point with { Y = 14 }));
@@ -63,7 +72,7 @@ public class StandingSpotTests
     public async Task AWalkWithoutAReachableSpotFailsInsteadOfStandingOnTheNpc()
     {
         List<Vector3> stood = [];
-        Task Walk(IEnumerable<Vector3> spots) => StandingSpot.Walk(() => Task.CompletedTask, () => spots, _ => Task.FromResult(false), spot =>
+        Task Walk(IEnumerable<Vector3> spots) => StandingSpot.Walk(() => Task.CompletedTask, () => false, () => spots, _ => Task.FromResult(false), spot =>
         {
             stood.Add(spot);
             return Task.CompletedTask;
@@ -79,12 +88,39 @@ public class StandingSpotTests
     {
         var looks = 0;
         List<Vector3> stood = [];
-        await StandingSpot.Walk(() => Task.CompletedTask, () => ++looks < 3 ? [] : [Npc], _ => Task.FromResult(true), spot =>
+        await StandingSpot.Walk(() => Task.CompletedTask, () => looks < 2, () => ++looks < 3 ? [] : [Npc], _ => Task.FromResult(true), spot =>
         {
             stood.Add(spot);
             return Task.CompletedTask;
-        }, "no spot", CancellationToken.None);
+        }, "no spot", CancellationToken.None, lookMs: 400);
 
         Assert.Equal((3, 1), (looks, stood.Count));
+    }
+
+    [Fact]
+    public async Task AWalkSkipsTheSpotsBesideOneThatIsCutOff()
+    {
+        List<Vector3> asked = [];
+        await StandingSpot.Walk(() => Task.CompletedTask, () => false, () => [Npc, Npc + new Vector3(0.5f, 0, 0), Player], spot =>
+        {
+            asked.Add(spot);
+            return Task.FromResult(spot == Player);
+        }, _ => Task.CompletedTask, "no spot", CancellationToken.None);
+
+        Assert.Equal([Npc, Player], asked);
+    }
+
+    [Theory]
+    [InlineData(0f, 99f, false, true)]
+    [InlineData(0.9f, 99f, false, true)]
+    [InlineData(4f, 99f, false, false)]
+    [InlineData(4f, 0f, false, false)]
+    [InlineData(4f, 0f, true, true)]
+    public async Task ASpotOnlyCountsWhenAPathGoesAllTheWay(float walkEndsShort, float flightEndsShort, bool canFly, bool reachable)
+    {
+        Task<Vector3[]> Path(bool fly) => Task.FromResult<Vector3[]>([Player, Npc + new Vector3(fly ? flightEndsShort : walkEndsShort, 0, 0)]);
+
+        Assert.Equal(reachable, await StandingSpot.HasPath(Path, Npc, canFly));
+        Assert.False(await StandingSpot.HasPath(_ => Task.FromResult<Vector3[]>([]), Npc, canFly));
     }
 }

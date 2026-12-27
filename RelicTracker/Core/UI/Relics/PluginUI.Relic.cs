@@ -397,7 +397,8 @@ public sealed partial class PluginUI
 
     private bool IsStepUnlockedOnAnyJob(RelicLine line, string stepName)
     {
-        var ownership = GetOwnership();
+        // Runs ask this every second; a fresh scan each time would freeze the game.
+        var ownership = cachedOwnership ?? GetOwnership();
         var tier = line.Steps.IndexOf(stepName);
         return tier >= 0 && Enumerable.Range(0, line.Jobs).Any(slot => ownership.IsStepDoneOrManual(line, slot, tier));
     }

@@ -336,7 +336,7 @@ public sealed partial class PluginUI
                 actions.Add(takeOff with { Quiet = true });
             }
 
-            actions.Add(ArmorerTrade(kind == ArmorMoveKind.Swap ? ArcanautSwapShops[tier] : PhantomUpgradeShops[tier], received));
+            actions.Add(ShopTrade(NorthHornArmorer, NorthHorn, kind == ArmorMoveKind.Swap ? ArcanautSwapShops[tier] : PhantomUpgradeShops[tier], received));
             if (worn.Contains(slot) && !trades.Skip(index + 1).Any(later => later.Slot == slot))
             {
                 var wear = EquipAction(received, armoury, equipSlot);
@@ -446,13 +446,13 @@ public sealed partial class PluginUI
         };
     }
 
-    private static StepAction ArmorerTrade(uint shop, uint item)
+    private static StepAction ShopTrade(uint npc, uint territory, uint shop, uint item)
     {
         bool Received() => GetOnCharacterItemCount(item) > 0;
         var name = ShopName(shop);
         return RunAction(
             Loc.Format(RelicsStrings.RunnerTradeFor, ItemDisplayNames.Resolve(item)),
-            () => new TradeExchange(new GameTradeWorld(NorthHornArmorer, NorthHorn), MappingTheRealmIpc.TripClock,
+            () => new TradeExchange(new GameTradeWorld(npc, territory), MappingTheRealmIpc.TripClock,
                 entry => string.Equals(entry, name, StringComparison.OrdinalIgnoreCase), item, Received, isHarmless: IsHarmlessTradeQuestion, menuHandler: shop),
             Received,
             run => TradeFailureText(run.Failure, run.Detail));

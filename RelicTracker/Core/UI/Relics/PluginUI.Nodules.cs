@@ -12,11 +12,20 @@ public sealed partial class PluginUI
     private const string SyndonyScript = "custom/003/CmnDef2AnimaWeapon010Trade_00324";
     private const string CrystalMenuLine = "A1_000_002";
     private static readonly uint[] Nodules = [13575, 13576]; // Astral, Umbral
+    private const uint Cristiana = 1016290;
+    private const uint AnimaMaterialShop = 1769636;
+    private static readonly uint[] AnimaMaterials = [13577, 13578, 13579, 13580]; // Enchanted Rubber, Fast-drying Carboncoat, Divine Water, Fast-acting Allagan Catalyst
 
     private static void PlanNodules(uint quest, List<StepAction> turnIn)
     {
         turnIn.Add(AcceptQuestAction(quest, true));
         turnIn.AddRange(Nodules.Select(NoduleAction));
+    }
+
+    private static void PlanAnimaMaterials(uint quest, List<StepAction> turnIn)
+    {
+        turnIn.Add(QuestAction(quest, RelicsStrings.RunnerDoQuest, () => QuestSequence(quest) == byte.MaxValue, true));
+        turnIn.AddRange(AnimaMaterials.Select(item => ShopTrade(Cristiana, MorDhona, AnimaMaterialShop, item)));
     }
 
     private static StepAction NoduleAction(uint nodule)

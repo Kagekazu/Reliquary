@@ -336,8 +336,8 @@ public class HelperConnectionTests
     }
 
     [Theory]
-    [InlineData(true, 0, 3, new[] { 1f }, null)]
-    [InlineData(true, 2, 3, new[] { 3f }, null)]
+    [InlineData(true, 0, 3, new[] { 2f }, null)]
+    [InlineData(true, 4, 3, new[] { 6f }, null)]
     [InlineData(false, 0, 3, new float[0], "no way there")]
     public void AnNpcTripEndsOnTheFirstRandomSpotThatCanBeReached(bool arrives, int blocked, int offered, float[] walks, string? error)
     {
@@ -352,18 +352,18 @@ public class HelperConnectionTests
             queued.Add(option?.QueueIfBusy);
             return arrives ? Task.CompletedTask : Task.FromException(new InvalidOperationException("no way there"));
         });
-        Offer("MappingTheRealm.CanReach", (uint _, Vector3 spot, CancellationToken _, MappingTheRealmIpc.MovementOptions? _) => Task.FromResult(spot.X > blocked));
+        Offer("MappingTheRealm.CalculatePath", (Vector3 from, Vector3 spot, bool _, CancellationToken _) => Task.FromResult<Vector3[]>([spot.X > blocked ? spot : from]));
         Offer("MappingTheRealm.PathToArea", (uint _, Vector3 spot, float _, bool _, MappingTheRealmIpc.MovementOptions? option) =>
         {
             spots.Add(spot);
             queued.Add(option?.QueueIfBusy);
             return Task.CompletedTask;
         });
-        var (here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework);
-        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (() => 1, work => work());
+        var (zone, here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework);
+        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework) = (() => 1, () => new Vector3(-10, 0, 0), work => work());
         try
         {
-            Assert.True(MappingTheRealmIpc.TryTravelToNpc(1, 5, null, () => Enumerable.Range(1, offered).Select(x => new Vector3(x, 0, 0)), out _));
+            Assert.True(MappingTheRealmIpc.TryTravelToNpc(1, 5, null, () => Enumerable.Range(1, offered).Select(x => new Vector3(x * 2, 0, 0)), out _));
             Assert.Equal([15f], approaches);
             Assert.Equal(walks, spots.Select(spot => spot.X));
             Assert.All(queued, one => Assert.True(one));
@@ -372,40 +372,40 @@ public class HelperConnectionTests
         finally
         {
             MappingTheRealmIpc.StopOurs();
-            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (here, framework);
+            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework) = (zone, here, framework);
         }
     }
 
     [Fact]
     public async Task AStoppedNpcTripNeverWalksOnToItsSpot()
     {
-        TaskCompletionSource<bool> reachable = new();
+        TaskCompletionSource<Vector3[]> path = new();
         var walks = 0;
         Offer("MappingTheRealm.ApiVersion", () => 1);
         Offer("MappingTheRealm.StopAsync", () => Task.CompletedTask);
         Offer("MappingTheRealm.Stop", new Action(() => { }));
         Offer("MappingTheRealm.PathToInteractableById", (uint _, uint _, float _, MappingTheRealmIpc.MovementOptions? _) => Task.CompletedTask);
-        Offer("MappingTheRealm.CanReach", (uint _, Vector3 _, CancellationToken _, MappingTheRealmIpc.MovementOptions? _) => reachable.Task);
+        Offer("MappingTheRealm.CalculatePath", (Vector3 _, Vector3 _, bool _, CancellationToken _) => path.Task);
         Offer("MappingTheRealm.PathToArea", (uint _, Vector3 _, float _, bool _, MappingTheRealmIpc.MovementOptions? _) =>
         {
             walks++;
             return Task.CompletedTask;
         });
-        var (here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework);
+        var (zone, here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework);
         Task? trip = null;
-        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (() => 1, work => trip = work());
+        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework) = (() => 1, () => Vector3.Zero, work => trip = work());
         try
         {
             Assert.True(MappingTheRealmIpc.TryTravelToNpc(1, 5, null, () => [Vector3.One], out _));
             Assert.True(MappingTheRealmIpc.IsTravelling());
             MappingTheRealmIpc.StopOurs();
-            reachable.SetResult(true);
+            path.SetResult([Vector3.One]);
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => trip!);
             Assert.Equal((0, false), (walks, MappingTheRealmIpc.IsTravelling()));
         }
         finally
         {
-            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.OnFramework) = (here, framework);
+            (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework) = (zone, here, framework);
         }
     }
 

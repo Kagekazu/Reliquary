@@ -39,7 +39,7 @@ public sealed unsafe class GameBagWorld(Func<uint, bool> isWanted) : IBagWorld
 
     public bool JustKilled()
     {
-        if (Svc.Targets.Target is IBattleNpc { IsDead: false } target && target.IsHostile())
+        if (LiveTarget.Current is IBattleNpc { IsDead: false } target && target.IsHostile())
         {
             enemy = target.GameObjectId;
         }

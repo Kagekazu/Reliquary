@@ -20,7 +20,8 @@ internal static class MappingTheRealmIpc
     [EzIPC] private static Func<ulong, float, float, bool, MovementOptions?, Task?> FollowObject { get; set; } = null!;
     [EzIPC] private static Func<uint, Task?> VisitWorld { get; set; } = null!;
     [EzIPC] private static Func<Vector3, bool, float, Vector3?> GetFloor { get; set; } = null!;
-    [EzIPC] private static Func<uint, Vector3, CancellationToken, MovementOptions?, Task<bool>?> CanReach { get; set; } = null!;
+    [EzIPC] private static Func<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>?> CalculatePath { get; set; } = null!;
+    [EzIPC] private static Func<bool> CanFly { get; set; } = null!;
     [EzIPC] private static Func<bool> IsMoving { get; set; } = null!;
     [EzIPC] private static Func<bool> IsPathfinding { get; set; } = null!;
     [EzIPC] private static Func<(uint TerritoryId, bool GroundReady, bool FlightReady, bool JumpsReady, bool IsBuilding, float Progress)> GetMeshStatus { get; set; } = null!;
@@ -60,6 +61,8 @@ internal static class MappingTheRealmIpc
 
     public static Func<uint> Zone { get; set; } = () => Svc.ClientState.TerritoryType;
 
+    public static Func<Vector3?> Here { get; set; } = () => Svc.Objects.LocalPlayer?.Position;
+
     public static Func<Func<Task>, Task> OnFramework { get; set; } = work => Svc.Framework.Run(work);
 
     public static bool Pausing => _next is not null && _pausedUntil != 0;
@@ -83,7 +86,7 @@ internal static class MappingTheRealmIpc
     public static bool TryVisitWorld(uint worldId, out string? error) =>
         VisitingWorld = TryRoute(() => VisitWorld(worldId), out error, LeavesZone);
 
-    public static Vector3? Floor(Vector3 point) => GetFloor(point, false, StandingSpot.Reach);
+    public static Vector3? Floor(Vector3 point) => GetFloor(point, false, StandingSpot.FloorSearch);
 
     public static bool TryTravelToNpc(uint territoryId, uint dataId, Vector3? seen, Func<IEnumerable<Vector3>> spots, out string? error) =>
         TryRoute(() => WalkToSpot(territoryId, dataId, seen, spots), out error, () => LeavesFor(territoryId));
@@ -95,11 +98,16 @@ internal static class MappingTheRealmIpc
         return OnFramework(() => StandingSpot.Walk(
             () => Started(seen is { } position ? PathToArea(territoryId, position, StandingSpot.LookRange, true, Queued)
                 : PathToInteractableById(territoryId, dataId, StandingSpot.LookRange, Queued)),
+            () => GetMeshStatus() is { IsBuilding: true, GroundReady: false },
             spots,
-            spot => CanReach(territoryId, spot, token, Queued) ?? Task.FromResult(false),
+            spot => HasPath(spot, token),
             spot => Started(PathToArea(territoryId, spot, StandingSpot.Reach, true, Queued with { StayInZone = true, LandAndDismount = true })),
             IntegrationsStrings.NoSpotNearNpc, token));
     }
+
+    private static Task<bool> HasPath(Vector3 spot, CancellationToken token) => Here() is { } here
+        ? StandingSpot.HasPath(fly => CalculatePath(here, spot, fly, token) ?? Task.FromResult<Vector3[]>([]), spot, CanFly())
+        : Task.FromResult(false);
 
     private static Task Started(Task? route) =>
         route ?? Task.FromException(new InvalidOperationException(IntegrationsStrings.MappingTheRealmDidntStartTheRoute));

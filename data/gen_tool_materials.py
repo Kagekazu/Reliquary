@@ -327,19 +327,26 @@ def hw_add(step, material, per):
 # Animated: 1 of each of the 6 Luminous Crystals (FATE drops -> Astral/Umbral Nodule turn-in).
 for c in ["Wind","Fire","Lightning","Ice","Earth","Water"]:
     hw_add("Animated", f"Luminous {c} Crystal", 1)
+def hw_traded(step, product, costs):
+    hw_add(step, product, 0)
+    hw_rows[-1]["role"] = "quest"
+    for material, per in costs.items():
+        hw_add(step, material, per)
+        hw_rows[-1].update(role="covers", craftOf=product)
 # Syndony's shop 1769635: a held nodule covers the crystals it was traded for.
 for nodule, crystals in (("Astral Nodule", ["Wind", "Fire", "Lightning"]), ("Umbral Nodule", ["Ice", "Earth", "Water"])):
-    hw_add("Animated", nodule, 0)
-    hw_rows[-1]["role"] = "quest"
-    for c in crystals:
-        hw_add("Animated", f"Luminous {c} Crystal", 1)
-        hw_rows[-1].update(role="covers", craftOf=nodule)
+    hw_traded("Animated", nodule, {f"Luminous {c} Crystal": 1 for c in crystals})
 # Awoken: 10 dungeons in order -> note only.
 # Anima: 40 unidentifiable + 16 crafted items.
 for u in ["Bone","Shell","Ore","Seeds"]:
     hw_add("Anima", f"Unidentifiable {u}", 10)
 for c in ["Adamantite Francesca","Titanium Alloy Mirror","Dispelling Arrow","Kingcake"]:
     hw_add("Anima", c, 4)
+# Cristiana's shop 1769636: the same for the four items Coming into Its Own takes.
+for product, unidentifiable, crafted in (
+    ("Enchanted Rubber", "Bone", "Adamantite Francesca"), ("Fast-drying Carboncoat", "Shell", "Titanium Alloy Mirror"),
+    ("Divine Water", "Ore", "Dispelling Arrow"), ("Fast-acting Allagan Catalyst", "Seeds", "Kingcake")):
+    hw_traded("Anima", product, {f"Unidentifiable {unidentifiable}": 10, crafted: 4})
 # Hyperconductive: 5 Aether Oil (350 Poetics each).
 hw_add("Hyperconductive", "Aether Oil", 5)
 # Reconditioned: ~57-60 each of Umbrite + Crystal Sand (use 60).

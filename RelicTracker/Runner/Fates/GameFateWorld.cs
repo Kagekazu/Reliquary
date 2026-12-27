@@ -22,7 +22,6 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
     private readonly HashSet<ushort> noStartNpcLogged = [];
 
     private const uint DismountGeneralAction = 23;
-    private const float SpotReach = 8f;
     private const float HandInReach = 7f;
     private const long AnswerWithinMs = 10_000;
 
@@ -67,7 +66,7 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
     public string? TravelToZone(uint territory) => MappingTheRealmIpc.TryTravelToTerritory(territory, out var error) ? null : error;
 
     public string? TravelToFate(uint territory, Vector3 center, float radius) =>
-        MappingTheRealmIpc.TryTravelToArea(territory, StandingSpot.Within(center, radius / 4, Random.Shared), Math.Min(SpotReach, radius / 4), out var error,
+        MappingTheRealmIpc.TryTravelToArea(territory, StandingSpot.Within(center, radius / 4, Random.Shared), radius / 4, out var error,
             includeHeight: true, land: true) ? null : error;
 
     public void FollowEscort(ushort fate, Vector3 spot, float reach, float gap)

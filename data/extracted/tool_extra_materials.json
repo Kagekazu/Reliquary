@@ -17478,6 +17478,310 @@
       "craftable": true
     },
     {
+      "step": "Anima",
+      "material": "Enchanted Rubber",
+      "perUnit": 0,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "quest",
+      "materialIds": [
+        13577
+      ]
+    },
+    {
+      "step": "Anima",
+      "material": "Unidentifiable Bone",
+      "perUnit": 10,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Enchanted Rubber",
+      "materialIds": [
+        13582
+      ],
+      "craftOfId": 13577
+    },
+    {
+      "step": "Anima",
+      "material": "Adamantite Francesca",
+      "perUnit": 4,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Enchanted Rubber",
+      "materialIds": [
+        13589
+      ],
+      "craftOfId": 13577
+    },
+    {
+      "step": "Anima",
+      "material": "Fast-drying Carboncoat",
+      "perUnit": 0,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "quest",
+      "materialIds": [
+        13578
+      ]
+    },
+    {
+      "step": "Anima",
+      "material": "Unidentifiable Shell",
+      "perUnit": 10,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Fast-drying Carboncoat",
+      "materialIds": [
+        13584
+      ],
+      "craftOfId": 13578
+    },
+    {
+      "step": "Anima",
+      "material": "Titanium Alloy Mirror",
+      "perUnit": 4,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Fast-drying Carboncoat",
+      "materialIds": [
+        13591
+      ],
+      "craftOfId": 13578
+    },
+    {
+      "step": "Anima",
+      "material": "Divine Water",
+      "perUnit": 0,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "quest",
+      "materialIds": [
+        13579
+      ]
+    },
+    {
+      "step": "Anima",
+      "material": "Unidentifiable Ore",
+      "perUnit": 10,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Divine Water",
+      "materialIds": [
+        13586
+      ],
+      "craftOfId": 13579
+    },
+    {
+      "step": "Anima",
+      "material": "Dispelling Arrow",
+      "perUnit": 4,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Divine Water",
+      "materialIds": [
+        13593
+      ],
+      "craftOfId": 13579
+    },
+    {
+      "step": "Anima",
+      "material": "Fast-acting Allagan Catalyst",
+      "perUnit": 0,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "quest",
+      "materialIds": [
+        13580
+      ]
+    },
+    {
+      "step": "Anima",
+      "material": "Unidentifiable Seeds",
+      "perUnit": 10,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Fast-acting Allagan Catalyst",
+      "materialIds": [
+        13588
+      ],
+      "craftOfId": 13580
+    },
+    {
+      "step": "Anima",
+      "material": "Kingcake",
+      "perUnit": 4,
+      "jobs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "role": "covers",
+      "craftOf": "Fast-acting Allagan Catalyst",
+      "materialIds": [
+        13595
+      ],
+      "craftOfId": 13580
+    },
+    {
       "step": "Hyperconductive",
       "material": "Aether Oil",
       "perUnit": 5,
