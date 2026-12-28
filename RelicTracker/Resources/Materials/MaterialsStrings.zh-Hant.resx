@@ -146,6 +146,12 @@
   <data name="SaveShoppingList" xml:space="preserve">
     <value>儲存購物清單</value>
   </data>
+  <data name="CopyMarketList" xml:space="preserve">
+    <value>複製市場布告板清單</value>
+  </data>
+  <data name="CopyMarketListHelp" xml:space="preserve">
+    <value>複製仍然缺少且可在市場布告板購買的物品，不包括Knightshopper能從NPC處購買的物品。</value>
+  </data>
   <data name="CharacterChangedReopenPageAndSaveList" xml:space="preserve">
     <value>角色已變更。請重新開啟此頁面並儲存清單。</value>
   </data>

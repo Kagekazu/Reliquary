@@ -123,6 +123,18 @@ namespace RelicTracker.Resources.Materials {
             }
         }
 
+        internal static string CopyMarketList {
+            get {
+                return ResourceManager.GetString("CopyMarketList", resourceCulture);
+            }
+        }
+
+        internal static string CopyMarketListHelp {
+            get {
+                return ResourceManager.GetString("CopyMarketListHelp", resourceCulture);
+            }
+        }
+
         internal static string CostEach {
             get {
                 return ResourceManager.GetString("CostEach", resourceCulture);

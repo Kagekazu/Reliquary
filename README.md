@@ -71,6 +71,7 @@ The **Materials** tab adds up what all your jobs still need:
 - **Farm all** farms the drops you're short on for every weapon at once, such as all 12 Atma
 - **Craft all** gets the crafting materials it can and crafts everything you're short on, then lists what's left for the market board
 - for Novus it lists the materia to buy, with spares for failed infusions
+- **Copy market board list** copies what's still missing and sold on the market board as text, one item per line (`12x Item name`), without what Knightshopper can buy from NPCs
 - click an item's name to copy it, so you can paste it into the market board
 
 In **Setup** (the gear) you can also:

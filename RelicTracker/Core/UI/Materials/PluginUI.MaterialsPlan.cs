@@ -169,6 +169,7 @@ public sealed partial class PluginUI
             return;
         }
 
+        DrawCopyMarketList(visible);
         List<(string Title, int Count, Action Draw)> sections = [];
         void AddGroup(MaterialGroup group, IReadOnlyList<ShoppingMaterialRow> rows)
         {
@@ -206,6 +207,29 @@ public sealed partial class PluginUI
 
         DrawSections(sections);
     }
+
+    private void DrawCopyMarketList(IReadOnlyList<ShoppingMaterialRow> rows)
+    {
+        var text = MarketList.Text(rows.Where(row => IsOnMarketBoard(row.ItemId) && !TryGetKnightshopperPurchase(row, out _, out _)),
+            id => SheetText<Lumina.Excel.Sheets.Item>(id, item => item.Name));
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        if (ImGui.Button(MaterialsStrings.CopyMarketList))
+        {
+            ImGui.SetClipboardText(text);
+        }
+
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip(MaterialsStrings.CopyMarketListHelp + "\n\n" + text);
+        }
+    }
+
+    private static bool IsOnMarketBoard(uint itemId) =>
+        Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Item>().GetRowOrDefault(itemId) is { ItemSearchCategory.RowId: > 0 };
 
     private string materialSection = string.Empty;
 

@@ -146,6 +146,12 @@
   <data name="SaveShoppingList" xml:space="preserve">
     <value>Enregistrer la liste d'achats</value>
   </data>
+  <data name="CopyMarketList" xml:space="preserve">
+    <value>Copier la liste du tableau des ventes</value>
+  </data>
+  <data name="CopyMarketListHelp" xml:space="preserve">
+    <value>Copie ce qui manque encore et se vend au tableau des ventes, sans ce que Knightshopper peut acheter aux PNJ.</value>
+  </data>
   <data name="CharacterChangedReopenPageAndSaveList" xml:space="preserve">
     <value>Votre personnage a changé. Rouvrez cette page et enregistrez la liste.</value>
   </data>

@@ -146,6 +146,12 @@
   <data name="SaveShoppingList" xml:space="preserve">
     <value>Save shopping list</value>
   </data>
+  <data name="CopyMarketList" xml:space="preserve">
+    <value>Copy market board list</value>
+  </data>
+  <data name="CopyMarketListHelp" xml:space="preserve">
+    <value>Copies what's still missing and sold on the market board, without what Knightshopper can buy from NPCs.</value>
+  </data>
   <data name="CharacterChangedReopenPageAndSaveList" xml:space="preserve">
     <value>Your character changed. Reopen this page and save the list.</value>
   </data>

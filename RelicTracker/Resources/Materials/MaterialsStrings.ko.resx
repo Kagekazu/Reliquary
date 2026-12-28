@@ -146,6 +146,12 @@
   <data name="SaveShoppingList" xml:space="preserve">
     <value>쇼핑 목록 저장</value>
   </data>
+  <data name="CopyMarketList" xml:space="preserve">
+    <value>장터 게시판 목록 복사</value>
+  </data>
+  <data name="CopyMarketListHelp" xml:space="preserve">
+    <value>아직 부족한 것 중 장터 게시판에서 살 수 있는 것을 복사합니다. Knightshopper가 NPC에게서 살 수 있는 것은 제외됩니다.</value>
+  </data>
   <data name="CharacterChangedReopenPageAndSaveList" xml:space="preserve">
     <value>캐릭터가 바뀌었습니다. 이 페이지를 다시 열고 목록을 저장하세요.</value>
   </data>

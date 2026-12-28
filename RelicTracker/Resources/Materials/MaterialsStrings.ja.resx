@@ -146,6 +146,12 @@
   <data name="SaveShoppingList" xml:space="preserve">
     <value>買い物リストを保存</value>
   </data>
+  <data name="CopyMarketList" xml:space="preserve">
+    <value>マーケットボード用リストをコピー</value>
+  </data>
+  <data name="CopyMarketListHelp" xml:space="preserve">
+    <value>まだ足りないもののうちマーケットボードで買えるものをコピーします。KnightshopperがNPCから買えるものは含みません。</value>
+  </data>
   <data name="CharacterChangedReopenPageAndSaveList" xml:space="preserve">
     <value>キャラクターが変わりました。このページを開き直してリストを保存してください。</value>
   </data>

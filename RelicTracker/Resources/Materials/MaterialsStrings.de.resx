@@ -146,6 +146,12 @@
   <data name="SaveShoppingList" xml:space="preserve">
     <value>Einkaufsliste speichern</value>
   </data>
+  <data name="CopyMarketList" xml:space="preserve">
+    <value>Marktbrett-Liste kopieren</value>
+  </data>
+  <data name="CopyMarketListHelp" xml:space="preserve">
+    <value>Kopiert, was noch fehlt und auf dem Marktbrett verkauft wird, ohne das, was Knightshopper bei NPCs kaufen kann.</value>
+  </data>
   <data name="CharacterChangedReopenPageAndSaveList" xml:space="preserve">
     <value>Dein Charakter hat gewechselt. Öffne diese Seite erneut und speichere die Liste.</value>
   </data>
