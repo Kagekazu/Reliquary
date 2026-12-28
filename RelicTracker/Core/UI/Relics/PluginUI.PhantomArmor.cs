@@ -160,16 +160,8 @@ public sealed partial class PluginUI
             return;
         }
 
-        uint[] atRetainers = Svc.ClientState.TerritoryType == NorthHorn || !MappingTheRealmIpc.IsReady
-            ? []
-            : [.. MogVaultIpc.Locations(CharacterScope.CurrentContentId, [.. stored]).Where(IsTakeable).Select(entry => entry.ItemId).Distinct()];
-        if (atRetainers.Length > 0)
-        {
-            fetch.Add(RestockAction([.. atRetainers.Select(id => ItemDisplayNames.Resolve(id))],
-                () => [.. atRetainers.Where(id => GetOnCharacterItemCount(id) == 0).Select(id => new Runner.Retainers.RetainerRequest(id, false, 1))]));
-        }
-
-        uint[] elsewhere = [.. stored.Except(atRetainers)];
+        uint[] fetched = Svc.ClientState.TerritoryType == NorthHorn ? [] : TakeOut(stored, fetch);
+        uint[] elsewhere = [.. stored.Except(fetched)];
         if (elsewhere.Length > 0)
         {
             run.Stored.UnionWith(Enumerable.Range(0, ArmorSlots.Length).Where(slot => run.Vision.Tiers.Select((_, tier) => run.Piece(slot, tier)).Any(elsewhere.Contains)));

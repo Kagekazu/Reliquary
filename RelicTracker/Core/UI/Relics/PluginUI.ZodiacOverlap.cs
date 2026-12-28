@@ -18,7 +18,7 @@ public sealed partial class PluginUI
     private void PlanZodiacQuest(uint dungeon, IReadOnlySet<uint> runBefore, List<StepAction> actions, HashSet<uint> unpaid)
     {
         if (!DoesZodiacQuests || ZodiacOverlap.StopFor(dungeon, ZodiacSequence, runBefore) is not var (quest, sequence) || unpaid.Contains(quest.Id)
-            || GetOnCharacterItemCount(quest.Reward) > 0 || !QuestionableIpc.HasPath(quest.Id) || !QuestionableIpc.CanStart(quest.Id))
+            || CreateOwnedLookup()(quest.Reward) > 0 || !QuestionableIpc.HasPath(quest.Id) || !QuestionableIpc.CanStart(quest.Id))
         {
             return;
         }

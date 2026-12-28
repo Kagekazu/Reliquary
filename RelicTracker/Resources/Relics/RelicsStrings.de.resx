@@ -311,6 +311,15 @@
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>{0} ablegen, damit die Waffe abgegeben werden kann</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>Erstelle ein Ausrüstungsset für einen anderen Job, mit dessen Waffe in deinem Arsenal: Die alte Waffe kann nicht abgegeben werden, solange sie ausgerüstet ist.</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>Die Satteltasche hat sich nicht geöffnet. In Inhalten und beim Gehilfen lässt sie sich nicht öffnen.</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>In deiner Satteltasche war weniger als erwartet.</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>Leg eine weitere Waffe für {0} in dein Arsenal: Die alte kann nicht abgegeben werden, solange sie ausgerüstet ist.</value>
   </data>

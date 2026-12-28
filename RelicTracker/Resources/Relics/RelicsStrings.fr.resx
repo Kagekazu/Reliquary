@@ -314,6 +314,15 @@ Les matériaux vendus par les marchands ne sont pas inclus - achetez-les d'abord
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>Retirer {0} pour pouvoir remettre l'arme</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>Créez une tenue pour un autre job, avec son arme dans votre arsenal : l'ancienne arme ne peut pas être remise tant qu'elle est équipée.</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>La sacoche ne s'est pas ouverte. Elle ne peut pas être ouverte en mission ni auprès d'un servant.</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>Votre sacoche en contenait moins que prévu.</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>Placez une autre arme de {0} dans votre arsenal : l'ancienne ne peut pas être remise tant qu'elle est équipée.</value>
   </data>

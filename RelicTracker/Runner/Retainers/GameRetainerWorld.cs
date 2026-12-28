@@ -66,7 +66,9 @@ public sealed unsafe class GameRetainerWorld : IRetainerWorld
 
     public IReadOnlyList<RetainerStock> Stock { get; init; } = [];
 
-    public uint InBags(uint item, bool hq)
+    public uint InBags(uint item, bool hq) => CountInBags(item, hq);
+
+    internal static uint CountInBags(uint item, bool hq)
     {
         var inventory = InventoryManager.Instance();
         return inventory == null ? 0 : (uint)Math.Max(0, inventory->GetInventoryItemCount(item, true) + (hq ? 0 : inventory->GetInventoryItemCount(item)));
@@ -179,9 +181,9 @@ public sealed unsafe class GameRetainerWorld : IRetainerWorld
 
     public uint OpenStack(uint item, bool hq)
     {
-        if (FindStack(item, true) is not { } found)
+        if (FindStack(Pages, item, true) is not { } found)
         {
-            if (hq || FindStack(item, false) is not { } normal)
+            if (hq || FindStack(Pages, item, false) is not { } normal)
             {
                 return 0;
             }
@@ -197,19 +199,21 @@ public sealed unsafe class GameRetainerWorld : IRetainerWorld
 
     public bool ItemMenuOpen => Ready("ContextMenu", out _);
 
-    public void ChooseRetrieve()
+    public void ChooseRetrieve() => ChooseMenuRow(retrieveEvent);
+
+    internal static void ChooseMenuRow(byte menuEvent)
     {
         var context = AgentInventoryContext.Instance();
         for (var row = 0; row < context->ContextItemCount; row++)
         {
-            if (context->EventIds[context->ContexItemStartIndex + row] == retrieveEvent && Ready("ContextMenu", out var menu))
+            if (context->EventIds[context->ContexItemStartIndex + row] == menuEvent && Ready("ContextMenu", out var menu))
             {
                 Callback.Fire(menu, true, 0, row, 0, 0, 0);
                 return;
             }
         }
 
-        Svc.Log.Information($"[Reliquary] No retrieve entry ({retrieveEvent}) among {context->ContextItemCount} menu items");
+        Svc.Log.Information($"[Reliquary] No menu entry {menuEvent} among {context->ContextItemCount} menu items");
     }
 
     public bool AmountOpen => Ready("InputNumeric", out _);
@@ -222,9 +226,9 @@ public sealed unsafe class GameRetainerWorld : IRetainerWorld
         }
     }
 
-    private static (InventoryType Page, int Slot)? FindStack(uint item, bool hq)
+    internal static (InventoryType Page, int Slot)? FindStack(InventoryType[] pages, uint item, bool hq)
     {
-        foreach (var page in Pages)
+        foreach (var page in pages)
         {
             var container = InventoryManager.Instance()->GetInventoryContainer(page);
             for (var index = 0; container != null && index < container->Size; index++)
@@ -275,6 +279,6 @@ public sealed unsafe class GameRetainerWorld : IRetainerWorld
         throw new InvalidOperationException($"Addon row {addonRow} has no text.");
     }
 
-    private static bool Ready(string name, out AtkUnitBase* addon) =>
+    internal static bool Ready(string name, out AtkUnitBase* addon) =>
         GenericHelpers.TryGetAddonByName(name, out addon) && GenericHelpers.IsAddonReady(addon);
 }

@@ -10,7 +10,7 @@ namespace RelicTracker;
 
 public sealed partial class PluginUI
 {
-    private sealed record RestockPlan(List<RetainerRequest> Requests, List<string> Names, List<string> Saddlebag, List<string> Market, Dictionary<uint, uint> Found);
+    private sealed record RestockPlan(List<RetainerRequest> Requests, List<string> Names, List<RetainerRequest> Saddlebag, List<string> SaddlebagNames, List<string> Market, Dictionary<uint, uint> Found);
 
     private sealed record WantedItem(string Name, uint ItemId, bool Hq, uint Target, bool OneTime);
 
@@ -37,7 +37,7 @@ public sealed partial class PluginUI
 
         if (stored.Saddlebag.Count > 0)
         {
-            manual.Add(Loc.Format(RelicsStrings.RunnerTakeFromSaddlebag, string.Join(", ", stored.Saddlebag)));
+            actions.Add(SaddlebagAction(stored.SaddlebagNames, () => plan().Saddlebag));
         }
 
         if (stored.Market.Count > 0)
@@ -46,6 +46,12 @@ public sealed partial class PluginUI
         }
 
         return stored;
+    }
+
+    private static uint[] TakeOut(IReadOnlyCollection<uint> items, List<StepAction> actions)
+    {
+        var plan = AddRestock(() => PlanRestock([.. items.Select(id => new WantedItem(string.Empty, id, false, 1, true))]), actions, []);
+        return [.. plan.Requests.Where(_ => MappingTheRealmIpc.IsReady).Concat(plan.Saddlebag).Select(request => request.Item)];
     }
 
     private void DrawRestockButton(RelicLine line)
@@ -116,7 +122,7 @@ public sealed partial class PluginUI
     {
         WantedItem[] wanted = [.. items.Where(item => BagCount(item.ItemId, item.Hq) < item.Target)];
 
-        RestockPlan plan = new([], [], [], [], []);
+        RestockPlan plan = new([], [], [], [], [], []);
         var stored = MogVaultIpc.Locations(CharacterScope.CurrentContentId, [.. wanted.Select(entry => entry.ItemId).Distinct()]);
         foreach (var (itemName, id, hq, target, _) in wanted)
         {
@@ -133,7 +139,8 @@ public sealed partial class PluginUI
             var (saddlebag, market) = OtherStorage.Find(matching, target - bags - take);
             if (saddlebag > 0)
             {
-                plan.Saddlebag.Add($"{saddlebag:N0} × {name}");
+                plan.Saddlebag.Add(new(id, hq, bags + (MappingTheRealmIpc.IsReady ? take : 0) + saddlebag));
+                plan.SaddlebagNames.Add($"{saddlebag:N0} × {name}");
             }
 
             plan.Market.AddRange(market.Select(entry => $"{entry.Amount:N0} × {name}" + (entry.Retainer.Length > 0 ? $" ({entry.Retainer})" : string.Empty)));
@@ -162,17 +169,10 @@ public sealed partial class PluginUI
             .. OldRelic.Missing([OldRelic.ZodiacShield(excel, old)], false, OnCharacter, SeenInStorage),
         ];
 
-        uint[] atRetainers = stored.Length == 0 || !MappingTheRealmIpc.IsReady
-            ? []
-            : [.. MogVaultIpc.Locations(CharacterScope.CurrentContentId, stored).Where(IsTakeable).Select(entry => entry.ItemId).Distinct()];
-        if (atRetainers.Length > 0)
-        {
-            fetch.Add(RestockAction([.. atRetainers.Select(id => ItemDisplayNames.Resolve(id))],
-                () => [.. atRetainers.Where(id => !OnCharacter(id)).Select(id => new RetainerRequest(id, false, 1))]));
-        }
+        var fetched = TakeOut(stored, fetch);
 
         // Only Zodiac: a Skysteel base tool is sold too, for 80,000 gil.
-        var (elsewhere, buy, gone) = OldRelic.Sort(stored.Except(atRetainers), id => !MogVaultIpc.IsReady || SeenInStorage(id),
+        var (elsewhere, buy, gone) = OldRelic.Sort(stored.Except(fetched), id => !MogVaultIpc.IsReady || SeenInStorage(id),
             id => line.CollectType == ZodiacLine && SoldForGil(id));
         static string Names(IEnumerable<uint> ids) => string.Join(", ", ids.Select(id => ItemDisplayNames.Resolve(id)));
         var gil = KnightshopperIpc.CurrencyLabel(KnightshopperCurrency.Gil);
@@ -206,6 +206,21 @@ public sealed partial class PluginUI
 
         manual.InsertRange(0, tasks);
         return tasks.Count == 0;
+    }
+
+    private static StepAction SaddlebagAction(IReadOnlyList<string> names, Func<List<RetainerRequest>> plan)
+    {
+        List<RetainerRequest>? requests = null;
+        return RunAction(
+            Loc.Format(RelicsStrings.RunnerTakeFromSaddlebag, string.Join(", ", names)),
+            () => new SaddlebagRestock(new GameSaddlebagWorld(), () => Environment.TickCount64, requests = plan()),
+            () => (requests ?? plan()).All(request => BagCount(request.Item, request.Hq) >= request.Target),
+            failed => failed.Failure switch
+            {
+                RestockFailure.Window => RelicsStrings.SaddlebagDidntOpen,
+                RestockFailure.NotReceived => RelicsStrings.RestockItemsDidntArrive,
+                _ => RelicsStrings.SaddlebagNotEnough,
+            });
     }
 
     private static StepAction RestockAction(IReadOnlyList<string> names, Func<List<RetainerRequest>> plan)

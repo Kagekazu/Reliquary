@@ -61,6 +61,7 @@ public sealed class TradeExchange(
     private long? talkSkippedAt;
     private long? filledAt;
     private int roundAmount;
+    private long sceneSeen;
 
     public override void Update()
     {
@@ -69,7 +70,12 @@ public sealed class TradeExchange(
             return;
         }
 
-        var elapsed = Now - PhaseStarted;
+        if (world.InCutscene || world.Talking)
+        {
+            sceneSeen = Now;
+        }
+
+        var elapsed = Now - (CurrentPhase is Phase.HandIn or Phase.Close ? Math.Max(PhaseStarted, sceneSeen) : PhaseStarted);
         switch (CurrentPhase)
         {
             case Phase.Travel:

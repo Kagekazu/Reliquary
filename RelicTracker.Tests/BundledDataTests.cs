@@ -48,6 +48,22 @@ public class BundledDataTests
     }
 
     [Fact]
+    public void OnlyPhantomShopTradesWorkOnAnyJobOnceTheirQuestIsDone()
+    {
+        var quests = Load<Dictionary<string, Dictionary<string, StepQuests>>>("relic_actions.json");
+        string[] ShopOnly(bool done) =>
+        [
+            .. Load<Dictionary<string, Dictionary<string, StepTrade>>>("relic_trades.json")
+                .SelectMany(line => line.Value.Select(step => (Line: line.Key, Step: step.Key, Trade: step.Value)))
+                .Where(entry => quests.GetValueOrDefault(entry.Line)?.GetValueOrDefault(entry.Step) is { } needed && entry.Trade.IsShopOnly(needed, _ => done))
+                .Select(entry => $"{entry.Line} {entry.Step}"),
+        ];
+
+        Assert.Equal(["Phantom Weapons Penumbrae", "Phantom Weapons Umbrae", "Phantom Weapons Obscurum", "Phantom Weapons Eclipticum", "Phantom Weapons Occultum"], ShopOnly(true));
+        Assert.Empty(ShopOnly(false));
+    }
+
+    [Fact]
     public void QuestStepsLoadIntoTheirRecords()
     {
         var quests = Load<Dictionary<string, Dictionary<string, StepQuests>>>("relic_actions.json");

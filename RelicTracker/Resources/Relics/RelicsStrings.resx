@@ -310,6 +310,15 @@
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>Take off {0} so it can be handed in</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>Make a gearset for another job, with its weapon in your Armoury Chest: the old weapon can't be handed in while equipped.</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>The saddlebag didn't open. It can't be opened in a duty or while you're at a retainer.</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>Your saddlebag had less than expected.</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>Put another {0} weapon in your Armoury Chest: the old one can't be handed in while equipped.</value>
   </data>

@@ -147,7 +147,8 @@ public sealed partial class PluginUI
 
         var stored = AddRestock(() => PlanRestock(Wanted(line, "Novus", slot, StageMateria(line, "Novus", slot))), turnIn, manual);
         var toBuy = MissingMateria(scrolls, ScrollPlan.SafeNeeds, materia => HeldCount(materia) + (int)stored.Found.GetValueOrDefault(materia));
-        var fetched = MappingTheRealmIpc.IsReady ? stored.Requests.ToDictionary(request => request.Item, request => (int)request.Target) : [];
+        var fetched = stored.Requests.Where(_ => MappingTheRealmIpc.IsReady).Concat(stored.Saddlebag)
+            .GroupBy(request => request.Item).ToDictionary(group => group.Key, group => (int)group.Max(request => request.Target));
         var complete = MissingMateria(scrolls, ScrollPlan.Needs, materia => fetched.GetValueOrDefault(materia, HeldCount(materia))).Count == 0;
         turnIn.Add(InfuseAction(scrolls, !complete));
         if (toBuy.Count > 0)

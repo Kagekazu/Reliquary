@@ -314,6 +314,15 @@
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>納品できるように{0}を外す</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>別のジョブのギアセットを作成し、その武器をアーマリーチェストに入れてください。装備中の古い武器は納品できません。</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>チョコボかばんが開きませんでした。コンテンツ中やリテイナーの利用中は開けません。</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>チョコボかばんの中身が予定より少なめでした。</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>アーマリーチェストに別の{0}の武器を入れてください。装備中の古い武器は納品できません。</value>
   </data>

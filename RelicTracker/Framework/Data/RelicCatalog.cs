@@ -149,7 +149,11 @@ public sealed record StepTalk(
 
 public sealed record ScriptMenu(string Script, string Option, List<string> NotOptions);
 
-public sealed record StepTrade(uint Npc, uint Territory, List<SlotTrade> Slots, List<StepTalk>? Talks = null, ScriptMenu? Menu = null, bool JobBound = false);
+public sealed record StepTrade(uint Npc, uint Territory, List<SlotTrade> Slots, List<StepTalk>? Talks = null, ScriptMenu? Menu = null, bool JobBound = false)
+{
+    public bool IsShopOnly(StepQuests quests, Func<uint, bool> isQuestDone) =>
+        !JobBound && Talks is not { Count: > 0 } && quests.OneTime.Count > 0 && quests.OneTime.All(isQuestDone);
+}
 
 public sealed record FarmStep(bool EquipPrevious, bool AcceptFirst);
 

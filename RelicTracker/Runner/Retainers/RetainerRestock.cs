@@ -4,7 +4,7 @@ public readonly record struct RetainerRequest(uint Item, bool Hq, uint Target);
 
 public readonly record struct RetainerStock(ulong Retainer, uint Item, bool Hq, uint Quantity);
 
-public enum RestockFailure { None, Travel, NoBell, Window, NotReceived }
+public enum RestockFailure { None, Travel, NoBell, Window, NotReceived, NotEnough }
 
 public interface IRetainerWorld
 {

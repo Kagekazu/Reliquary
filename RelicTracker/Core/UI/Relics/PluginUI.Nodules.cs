@@ -18,12 +18,14 @@ public sealed partial class PluginUI
 
     private static void PlanNodules(uint quest, List<StepAction> turnIn)
     {
+        TakeOut(Nodules, turnIn);
         turnIn.Add(AcceptQuestAction(quest, true));
         turnIn.AddRange(Nodules.Select(NoduleAction));
     }
 
     private static void PlanAnimaMaterials(uint quest, List<StepAction> turnIn)
     {
+        TakeOut(AnimaMaterials, turnIn);
         turnIn.Add(QuestAction(quest, RelicsStrings.RunnerDoQuest, () => QuestSequence(quest) == byte.MaxValue, true));
         turnIn.AddRange(AnimaMaterials.Select(item => ShopTrade(Cristiana, MorDhona, AnimaMaterialShop, item)));
     }

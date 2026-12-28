@@ -182,9 +182,15 @@ public sealed partial class PluginUI
         return (wrongJob, wrongJob ? GearsetFor(job) : -1);
     }
 
-    private bool IsJobBound(RelicLine line, string stepName, int slot) =>
-        !BuysLucisTool(line, stepName, slot)
-        && (catalog.QuestsFor(line.CollectType, stepName) is not null || catalog.TradeFor(line.CollectType, stepName)?.JobBound == true);
+    private bool IsJobBound(RelicLine line, string stepName, int slot)
+    {
+        var trade = catalog.TradeFor(line.CollectType, stepName);
+        return !BuysLucisTool(line, stepName, slot)
+            && (catalog.QuestsFor(line.CollectType, stepName) is not null ? !IsShopOnly(line, stepName, slot, trade) : trade?.JobBound == true);
+    }
+
+    private bool IsShopOnly(RelicLine line, string stepName, int slot, StepTrade? trade) =>
+        catalog.QuestsFor(line.CollectType, stepName)?.ForSlot(slot) is { } quests && trade?.IsShopOnly(quests, id => IsQuestDone(id + 65536u)) == true;
 
     private void StartStage(RelicLine line, string stepName, int slot, bool withTurnIn, string title)
     {
@@ -575,7 +581,7 @@ public sealed partial class PluginUI
             ToolLines.TryGetValue(line.CollectType, out var toolLine);
             if (toolLine is not null && line.Steps.IndexOf(stepName) == 0)
             {
-                if (GetOnCharacterItemCount(toolLine.Coffer) > 0)
+                if (GetOnCharacterItemCount(toolLine.Coffer) > 0 || TakeOut([toolLine.Coffer], turnIn).Length > 0)
                 {
                     AddOpenCoffer(line, slot, toolLine.Coffer, turnIn);
                     return;
@@ -731,7 +737,9 @@ public sealed partial class PluginUI
 
     private bool PlanItemQuests(StepQuests quests, uint upgrade, List<StepAction> turnIn, List<ManualStep> manual)
     {
-        foreach (var itemQuest in quests.ItemQuests.Where(entry => GetOnCharacterItemCount(entry.Item) == 0))
+        ItemQuest[] missing = [.. quests.ItemQuests.Where(entry => GetOnCharacterItemCount(entry.Item) == 0)];
+        var stored = TakeOut([.. missing.Select(entry => entry.Item)], turnIn);
+        foreach (var itemQuest in missing.Where(entry => !stored.Contains(entry.Item)))
         {
             if (!QuestionableIpc.IsReady)
             {
@@ -802,10 +810,19 @@ public sealed partial class PluginUI
         var tier = line.Steps.IndexOf(stepName);
         if (tier > 0 && slot < line.JobList.Count)
         {
-            AddSwapOut(line.RelicId(slot, tier - 1), line.JobList[slot], turnIn);
+            var (oldWeapon, job) = (line.RelicId(slot, tier - 1), line.JobList[slot]);
+            if (IsShopOnly(line, stepName, slot, trade))
+            {
+                turnIn.Add(LeaveJobAction(oldWeapon, job));
+            }
+            else
+            {
+                AddSwapOut(oldWeapon, job, turnIn);
+            }
         }
 
         var entry = trade.Slots[slot];
+        TakeOut([.. entry.Before.Select(before => before.Item)], turnIn);
         foreach (var before in entry.Before.Where(before => before.Cost == 0 || GetOnCharacterItemCount(before.Cost) > 0))
         {
             var item = before.Item;

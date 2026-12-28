@@ -311,6 +311,15 @@
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>卸下 {0}，以便交付</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>请为另一个职业创建套装，并将其武器放入兵装库：旧武器装备中时无法交付。</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>陆行鸟鞍囊没有打开。在任务中或使用雇员时无法打开。</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>陆行鸟鞍囊中的数量比预期少。</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>请在兵装库中放入另一把 {0} 武器：旧武器装备中时无法交付。</value>
   </data>

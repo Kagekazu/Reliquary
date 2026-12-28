@@ -310,6 +310,15 @@
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>卸下{0}，以便繳交</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>請為另一個職業建立套裝，並將其武器放入兵裝庫：舊武器裝備中時無法繳交。</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>陸行鳥鞍囊沒有開啟。在任務中或使用雇員時無法開啟。</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>陸行鳥鞍囊中的數量比預期少。</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>請在兵裝庫中放入另一把{0}武器：舊武器裝備中時無法繳交。</value>
   </data>

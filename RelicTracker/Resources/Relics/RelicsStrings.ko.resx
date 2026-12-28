@@ -314,6 +314,15 @@
   <data name="RunnerSwapOutWeapon" xml:space="preserve">
     <value>납품할 수 있도록 {0} 해제</value>
   </data>
+  <data name="RunnerNoOtherGearset" xml:space="preserve">
+    <value>다른 직업의 장비 세트를 만들고 그 무기를 병기고에 넣어 두세요. 장비 중인 이전 무기는 납품할 수 없습니다.</value>
+  </data>
+  <data name="SaddlebagDidntOpen" xml:space="preserve">
+    <value>초코보 가방이 열리지 않았습니다. 임무 중이거나 집사를 이용하는 동안에는 열 수 없습니다.</value>
+  </data>
+  <data name="SaddlebagNotEnough" xml:space="preserve">
+    <value>초코보 가방에 있는 수량이 예상보다 적었습니다.</value>
+  </data>
   <data name="RunnerNoSpareWeapon" xml:space="preserve">
     <value>병기고에 다른 {0} 무기를 넣어 두세요. 장비 중인 이전 무기는 납품할 수 없습니다.</value>
   </data>

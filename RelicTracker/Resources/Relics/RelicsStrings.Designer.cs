@@ -1263,6 +1263,12 @@ namespace RelicTracker.Resources.Relics {
             }
         }
 
+        internal static string RunnerNoOtherGearset {
+            get {
+                return ResourceManager.GetString("RunnerNoOtherGearset", resourceCulture);
+            }
+        }
+
         internal static string RunnerNoSpareWeapon {
             get {
                 return ResourceManager.GetString("RunnerNoSpareWeapon", resourceCulture);
@@ -1464,6 +1470,18 @@ namespace RelicTracker.Resources.Relics {
         internal static string RunnerZodiacBooks {
             get {
                 return ResourceManager.GetString("RunnerZodiacBooks", resourceCulture);
+            }
+        }
+
+        internal static string SaddlebagDidntOpen {
+            get {
+                return ResourceManager.GetString("SaddlebagDidntOpen", resourceCulture);
+            }
+        }
+
+        internal static string SaddlebagNotEnough {
+            get {
+                return ResourceManager.GetString("SaddlebagNotEnough", resourceCulture);
             }
         }
 

@@ -48,7 +48,7 @@ You always see what's left for you first, and **Stop** works at any time.
 
 Along the way, Reliquary also:
 
-- takes materials you already own from your retainers. If you're visiting another world, it goes home first
+- takes materials you already own from your retainers and your chocobo saddlebag. If you're visiting another world, it goes home first for the retainers
 - also goes home to gather items that only appear at certain times
 - farms in Occult Crescent in the gearset you pick under **Farm as**, for relic weapons and armor alike
 - shows what it's doing in a small window, with your progress on books, Nexus light, Mahatma, Anima density and Alexandrite. The button in its title bar shrinks it to the current step and the items you still need, which count down as you get them

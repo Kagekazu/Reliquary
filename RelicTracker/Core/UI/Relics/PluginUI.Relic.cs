@@ -261,7 +261,7 @@ public sealed partial class PluginUI
                 return UsedOnGrowth(line.JobList[slot], need);
             case ("Anima Weapons", "Complete") when item == Pneumite
                 && catalog.QuestsFor(line.CollectType, stepName) is { ItemQuests: [{ } soulstone, ..], Repeatable: [var upgrade, ..] }:
-                return GetOnCharacterItemCount(soulstone.Item) > 0 || QuestSequence(upgrade) > soulstone.FromSequence ? need : 0;
+                return CreateOwnedLookup()(soulstone.Item) > 0 || QuestSequence(upgrade) > soulstone.FromSequence ? need : 0;
             case ("Phantom Weapons", "Obscurum") when item == PhantomProgress.CrystalPaste:
                 return IsQuestDone(PhantomProgress.PasteQuest + 65536u) ? need
                     : Math.Min(need, (uint)PhantomProgress.PasteDelivered(QuestSequence(PhantomProgress.PasteQuest)));

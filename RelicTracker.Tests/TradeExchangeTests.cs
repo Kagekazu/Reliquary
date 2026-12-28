@@ -107,6 +107,7 @@ public class TradeExchangeTests
 
         public int IgnoredCloses;
         public bool Occupied { get; set; }
+        public bool InCutscene { get; set; }
 
         public void CloseShop()
         {
@@ -259,6 +260,48 @@ public class TradeExchangeTests
 
         world.Occupied = false;
         Run(trade, 200);
+        Assert.Equal((true, TradeFailure.None), (trade.Finished, trade.Failure));
+    }
+
+    [Fact]
+    public void ClicksThroughALongSceneAfterTheTrade()
+    {
+        var world = new FakeWorld { AtNpc = true, ConfirmedElsewhere = true, Occupied = true };
+        var trade = Trade(world, () => world.Exchanged > 0);
+        trade.Start();
+        while (world.Exchanged == 0)
+        {
+            Run(trade, 100);
+        }
+
+        (world.ShopOpen, world.InCutscene) = (false, true);
+        Run(trade, 40_000);
+        (world.InCutscene, world.Greetings) = (false, 60);
+        Run(trade, 40_000);
+        Assert.Equal((0, false), (world.Greetings, trade.Finished));
+
+        world.Occupied = false;
+        Run(trade, 5_000);
+        Assert.Equal((true, TradeFailure.None, false), (trade.Finished, trade.Failure, world.ShopOpen));
+    }
+
+    [Fact]
+    public void ASceneBeforeTheItemArrivesDoesNotTimeOut()
+    {
+        var world = new FakeWorld { AtNpc = true };
+        var trade = Trade(world, () => received);
+        trade.Start();
+        while (world.Confirms == 0)
+        {
+            Run(trade, 100);
+        }
+
+        world.InCutscene = true;
+        Run(trade, 60_000);
+        Assert.False(trade.Finished);
+
+        (world.InCutscene, received) = (false, true);
+        Run(trade, 5_000);
         Assert.Equal((true, TradeFailure.None), (trade.Finished, trade.Failure));
     }
 

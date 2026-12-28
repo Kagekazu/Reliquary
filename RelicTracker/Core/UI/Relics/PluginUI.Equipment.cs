@@ -299,6 +299,35 @@ public sealed partial class PluginUI
         }
     }
 
+    private static StepAction LeaveJobAction(uint oldWeapon, Job job)
+    {
+        var gearset = -1;
+        var change = SwitchGearsetAction(
+            Loc.Format(RelicsStrings.RunnerSwapOutWeapon, ItemDisplayNames.Label([oldWeapon], string.Empty)),
+            () => gearset,
+            () => Equipped(MainHand) != oldWeapon && !(job == Job.PLD && IsOnJob(job) && IsShieldOf(oldWeapon, Equipped(OffHand))));
+        return change with
+        {
+            Start = () =>
+            {
+                gearset = OtherJobGearset(job);
+                return gearset < 0 ? RelicsStrings.RunnerNoOtherGearset : change.Start();
+            },
+            Quiet = true,
+        };
+    }
+
+    private static unsafe int OtherJobGearset(Job job)
+    {
+        var module = RaptureGearsetModule.Instance();
+        return Gearsets()
+            .Where(set => set.Job != job && !module->GetGearset(set.Id)->Flags.HasFlag(RaptureGearsetModule.GearsetFlag.MainHandMissing))
+            .OrderByDescending(set => IsCombatJob(set.Job))
+            .ThenByDescending(set => set.ItemLevel)
+            .Select(set => set.Id)
+            .FirstOrDefault(-1);
+    }
+
     private static bool IsShieldOf(uint sword, uint shield)
     {
         var items = Svc.Data.GetExcelSheet<Item>();
