@@ -200,7 +200,8 @@ public sealed partial class PluginUI
     private GearRepair Gear => field ??= new(
         new GameGearWorld(shown => RepairQuestions.Any(row => Svc.Data.GetExcelSheet<Addon>().GetRowOrDefault(row)?.Text is { } question && TextMatches(question, shown))),
         MappingTheRealmIpc.TripClock,
-        () => config.RepairPercent);
+        () => config.RepairPercent,
+        why => Svc.Chat.Print($"{Loc.Format(RelicsStrings.RunnerRepairFailed, GearRepair.AgainMinutes)} {why}".TrimEnd(), "Reliquary"));
 
     private void AddRepair(List<StepAction> actions) => actions.Add(new(
         RelicsStrings.RunnerRepair,

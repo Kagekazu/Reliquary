@@ -134,6 +134,7 @@ public sealed partial class PluginUI
         if (chainLine is null || chainLastTier is null)
         {
             travelFreeUntil = Environment.TickCount64 + FirstTripMs;
+            Gear.TryAgain();
         }
 
         stepRunner.Start(key, actions, manual);

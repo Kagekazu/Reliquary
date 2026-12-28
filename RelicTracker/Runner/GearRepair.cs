@@ -6,22 +6,23 @@ public interface IGearWorld
     bool InCombat { get; }
     bool Busy { get; }
     bool InConversation { get; }
+    bool CanSelfRepair { get; }
     void RepairStep(bool atNpc);
     bool WindowOpen { get; }
     void CloseWindow();
-    bool StartTrip();
+    bool StartTrip(out string? error);
     bool Travelling { get; }
-    bool TripFailed { get; }
+    string? TripError { get; }
     void StopTrip();
 }
 
-public sealed class GearRepair(IGearWorld world, Func<long> clockMs, Func<int> percent)
+public sealed class GearRepair(IGearWorld world, Func<long> clockMs, Func<int> percent, Action<string?> gaveUp)
 {
+    public const int AgainMinutes = 30;
     private const float Repaired = 99f;
     private const long StepMs = 500;
     private const long SelfMs = 20_000;
     private const long NpcMs = 3 * 60_000;
-    private const long AgainMs = 30 * 60_000;
 
     private long? started;
     private long lastStep;
@@ -29,7 +30,11 @@ public sealed class GearRepair(IGearWorld world, Func<long> clockMs, Func<int> p
     private bool atNpc;
 
     public bool Needed => started is not null
-                          || (percent() > 0 && clockMs() >= againAt && !world.InCombat && world.LowestCondition <= percent());
+                          || (percent() > 0 && clockMs() >= againAt && !world.InCombat && world.LowestCondition is < Repaired and var lowest && lowest <= percent());
+
+    // Repair All does nothing at all when the dark matter doesn't cover every worn item.
+    public static bool HasDarkMatterFor(IReadOnlyCollection<uint> grades, Func<uint, int> heldFrom) =>
+        grades.All(grade => heldFrom(grade) >= grades.Count(other => other >= grade));
 
     public bool Update()
     {
@@ -41,7 +46,18 @@ public sealed class GearRepair(IGearWorld world, Func<long> clockMs, Func<int> p
         var now = clockMs();
         if (started is null)
         {
-            (started, lastStep, atNpc) = (now, now - StepMs, false);
+            atNpc = !world.CanSelfRepair;
+            if (atNpc)
+            {
+                world.CloseWindow();
+                if (!world.StartTrip(out var error))
+                {
+                    GiveUp(now, error);
+                    return false;
+                }
+            }
+
+            (started, lastStep) = (now, now - StepMs);
         }
 
         var elapsed = now - started.Value;
@@ -52,7 +68,7 @@ public sealed class GearRepair(IGearWorld world, Func<long> clockMs, Func<int> p
             return false;
         }
 
-        if (elapsed <= (atNpc ? NpcMs : SelfMs) && !(atNpc && world.TripFailed))
+        if (elapsed <= (atNpc ? NpcMs : SelfMs) && !(atNpc && world.TripError is not null))
         {
             if (!world.Busy && !(atNpc && world.Travelling) && now - lastStep >= StepMs)
             {
@@ -70,17 +86,24 @@ public sealed class GearRepair(IGearWorld world, Func<long> clockMs, Func<int> p
             return true;
         }
 
+        var why = atNpc ? world.TripError : null;
         world.CloseWindow();
-        if (!atNpc && !repaired && world.StartTrip())
+        Leave();
+        if (!repaired)
         {
-            (started, atNpc) = (now, true);
-            return true;
+            GiveUp(now, why);
         }
 
-        Leave();
-        againAt = repaired ? againAt : now + AgainMs;
         return false;
     }
+
+    private void GiveUp(long now, string? why)
+    {
+        againAt = now + (AgainMinutes * 60_000);
+        gaveUp(why);
+    }
+
+    public void TryAgain() => againAt = long.MinValue;
 
     public void Cancel()
     {

@@ -677,6 +677,9 @@
   <data name="RunnerRepair" xml:space="preserve">
     <value>修理裝備</value>
   </data>
+  <data name="RunnerRepairFailed" xml:space="preserve">
+    <value>無法修理裝備。Reliquary會繼續執行，並在{0}分鐘後或重新執行步驟時重試。</value>
+  </data>
   <data name="BagsDiscarded" xml:space="preserve">
     <value>已丟棄雜物：{0}</value>
   </data>

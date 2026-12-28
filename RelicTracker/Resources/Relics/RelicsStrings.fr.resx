@@ -681,6 +681,9 @@ Si un stade demande quelque chose que vous seul pouvez faire, il prépare les st
   <data name="RunnerRepair" xml:space="preserve">
     <value>Réparer votre équipement</value>
   </data>
+  <data name="RunnerRepairFailed" xml:space="preserve">
+    <value>Votre équipement n'a pas pu être réparé. Reliquary continue quand même et réessaiera dans {0} minutes, ou dès que vous relancez l'étape.</value>
+  </data>
   <data name="BagsDiscarded" xml:space="preserve">
     <value>Objets inutiles jetés : {0}</value>
   </data>

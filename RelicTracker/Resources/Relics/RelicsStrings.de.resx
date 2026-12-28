@@ -678,6 +678,9 @@ Braucht eine Stufe etwas, das nur du erledigen kannst, bereitet es die späteren
   <data name="RunnerRepair" xml:space="preserve">
     <value>Ausrüstung reparieren</value>
   </data>
+  <data name="RunnerRepairFailed" xml:space="preserve">
+    <value>Deine Ausrüstung konnte nicht repariert werden. Reliquary macht trotzdem weiter und versucht es in {0} Minuten erneut, oder sobald du den Schritt neu startest.</value>
+  </data>
   <data name="BagsDiscarded" xml:space="preserve">
     <value>Ramsch weggeworfen: {0}</value>
   </data>

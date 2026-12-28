@@ -681,6 +681,9 @@
   <data name="RunnerRepair" xml:space="preserve">
     <value>装備を修理</value>
   </data>
+  <data name="RunnerRepairFailed" xml:space="preserve">
+    <value>装備を修理できませんでした。Reliquaryはこのまま続行し、{0}分後、またはこの段階を実行し直したときに、もう一度試します。</value>
+  </data>
   <data name="BagsDiscarded" xml:space="preserve">
     <value>不要品を捨てました：{0}</value>
   </data>

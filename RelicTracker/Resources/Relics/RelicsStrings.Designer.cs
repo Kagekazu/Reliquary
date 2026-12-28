@@ -1329,6 +1329,12 @@ namespace RelicTracker.Resources.Relics {
             }
         }
 
+        internal static string RunnerRepairFailed {
+            get {
+                return ResourceManager.GetString("RunnerRepairFailed", resourceCulture);
+            }
+        }
+
         internal static string RunnerRunningThisStage {
             get {
                 return ResourceManager.GetString("RunnerRunningThisStage", resourceCulture);

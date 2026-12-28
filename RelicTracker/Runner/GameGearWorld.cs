@@ -14,6 +14,8 @@ public sealed unsafe class GameGearWorld(Func<string, bool> isRepairQuestion) : 
     private const uint RepairGeneralAction = 6;
     private const uint DismountGeneralAction = 23;
     private const int GearSlots = 13;
+    private const int FullCondition = 30_000;
+    private const int LevelsBelowGear = 10;
     private const uint RepairTalk = 720915; // CmnDefNpcRepair
 
     private static uint[] Menders => field ??= FindMenders();
@@ -54,6 +56,34 @@ public sealed unsafe class GameGearWorld(Func<string, bool> isRepairQuestion) : 
     public bool Busy => Svc.Condition[ConditionFlag.Occupied39] || Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Objects.LocalPlayer is null or { IsCasting: true };
 
     public bool InConversation => Svc.Condition[ConditionFlag.OccupiedInQuestEvent];
+
+    public bool CanSelfRepair
+    {
+        get
+        {
+            var manager = InventoryManager.Instance();
+            List<uint> grades = [];
+            for (var slot = 0; manager != null && slot < GearSlots; slot++)
+            {
+                var worn = manager->GetInventorySlot(InventoryType.EquippedItems, slot);
+                if (worn == null || worn->ItemId == 0 || worn->Condition >= FullCondition)
+                {
+                    continue;
+                }
+
+                if (Svc.Data.GetExcelSheet<Item>().GetRowOrDefault(worn->ItemId) is not { ItemRepair.RowId: > 0 and var grade, ClassJobRepair.RowId: > 0 } item
+                    || Svc.PlayerState.GetClassJobLevel(item.ClassJobRepair.Value) < Math.Max(item.LevelEquip - LevelsBelowGear, 1))
+                {
+                    return false;
+                }
+
+                grades.Add(grade);
+            }
+
+            return GearRepair.HasDarkMatterFor(grades, from => Svc.Data.GetExcelSheet<ItemRepairResource>()
+                .Where(matter => matter.RowId >= from).Sum(matter => InventoryManager.Instance()->GetInventoryItemCount(matter.Item.RowId)));
+        }
+    }
 
     public void RepairStep(bool atNpc)
     {
@@ -104,11 +134,11 @@ public sealed unsafe class GameGearWorld(Func<string, bool> isRepairQuestion) : 
         }
     }
 
-    public bool StartTrip() => MappingTheRealmIpc.TryTravelToNearestNpc(Menders, out _);
+    public bool StartTrip(out string? error) => MappingTheRealmIpc.TryTravelToNearestNpc(Menders, out error);
 
     public bool Travelling => MappingTheRealmIpc.IsTravelling();
 
-    public bool TripFailed => MappingTheRealmIpc.RouteError() is not null;
+    public string? TripError => MappingTheRealmIpc.RouteError();
 
     public void StopTrip() => MappingTheRealmIpc.StopOurs();
 

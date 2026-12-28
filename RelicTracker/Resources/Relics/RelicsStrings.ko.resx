@@ -681,6 +681,9 @@
   <data name="RunnerRepair" xml:space="preserve">
     <value>장비 수리</value>
   </data>
+  <data name="RunnerRepairFailed" xml:space="preserve">
+    <value>장비를 수리하지 못했습니다. Reliquary는 그대로 계속하며 {0}분 후 또는 단계를 다시 실행하면 다시 시도합니다.</value>
+  </data>
   <data name="BagsDiscarded" xml:space="preserve">
     <value>잡동사니를 버렸습니다: {0}</value>
   </data>

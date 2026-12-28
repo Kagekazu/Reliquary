@@ -677,6 +677,9 @@ If a stage needs something only you can do, it prepares the later stages (their 
   <data name="RunnerRepair" xml:space="preserve">
     <value>Repair your gear</value>
   </data>
+  <data name="RunnerRepairFailed" xml:space="preserve">
+    <value>Your gear couldn't be repaired. Reliquary carries on and tries again in {0} minutes, or when you start the step again.</value>
+  </data>
   <data name="BagsDiscarded" xml:space="preserve">
     <value>Discarded junk: {0}</value>
   </data>
