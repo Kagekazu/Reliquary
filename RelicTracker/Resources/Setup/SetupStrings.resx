@@ -125,9 +125,6 @@
   <data name="Disabled" xml:space="preserve">
     <value>Disabled</value>
   </data>
-  <data name="EnablePluginInXlplugins" xml:space="preserve">
-    <value>Enable {0} in /xlplugins.</value>
-  </data>
   <data name="Install" xml:space="preserve">
     <value>Install</value>
   </data>

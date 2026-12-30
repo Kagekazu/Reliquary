@@ -33,7 +33,6 @@ public sealed partial class PluginUI
         else if (!MogVaultIpc.IsEnabled)
         {
             ImGui.TextWrapped(SharedStrings.MogVaultInstalledButDisabled);
-            ImGui.TextColored(WarningColor, SharedStrings.EnableMogVaultInXlplugins);
         }
         else
         {

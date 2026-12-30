@@ -261,12 +261,6 @@ namespace RelicTracker.Resources.Setup {
             }
         }
 
-        internal static string EnablePluginInXlplugins {
-            get {
-                return ResourceManager.GetString("EnablePluginInXlplugins", resourceCulture);
-            }
-        }
-
         internal static string EveryRelic {
             get {
                 return ResourceManager.GetString("EveryRelic", resourceCulture);

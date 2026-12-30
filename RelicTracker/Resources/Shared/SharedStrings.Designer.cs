@@ -99,12 +99,6 @@ namespace RelicTracker.Resources.Shared {
             }
         }
 
-        internal static string EnableMogVaultInXlplugins {
-            get {
-                return ResourceManager.GetString("EnableMogVaultInXlplugins", resourceCulture);
-            }
-        }
-
         internal static string FfxivCollect {
             get {
                 return ResourceManager.GetString("FfxivCollect", resourceCulture);

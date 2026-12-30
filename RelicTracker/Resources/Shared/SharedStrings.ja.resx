@@ -77,9 +77,6 @@
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVaultはインストールされていますが、無効になっています。</value>
   </data>
-  <data name="EnableMogVaultInXlplugins" xml:space="preserve">
-    <value>/xlpluginsでMogVaultを有効にしてください。</value>
-  </data>
   <data name="MogVaultInstalledButNotReady" xml:space="preserve">
     <value>MogVaultはインストールされていますが、まだ準備ができていません。</value>
   </data>

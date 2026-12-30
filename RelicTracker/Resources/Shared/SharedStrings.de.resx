@@ -48,9 +48,6 @@
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVault ist installiert, aber deaktiviert.</value>
   </data>
-  <data name="EnableMogVaultInXlplugins" xml:space="preserve">
-    <value>Aktiviere MogVault in /xlplugins.</value>
-  </data>
   <data name="MogVaultInstalledButNotReady" xml:space="preserve">
     <value>MogVault ist installiert, aber noch nicht bereit.</value>
   </data>

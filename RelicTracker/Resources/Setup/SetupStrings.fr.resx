@@ -126,9 +126,6 @@ Maintenez Ctrl et cliquez pour les supprimer pour ce personnage. Les objets que 
   <data name="Disabled" xml:space="preserve">
     <value>Désactivé</value>
   </data>
-  <data name="EnablePluginInXlplugins" xml:space="preserve">
-    <value>Activez {0} dans /xlplugins.</value>
-  </data>
   <data name="Install" xml:space="preserve">
     <value>Installer</value>
   </data>

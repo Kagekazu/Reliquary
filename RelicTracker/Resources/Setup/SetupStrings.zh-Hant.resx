@@ -96,9 +96,6 @@
   <data name="Disabled" xml:space="preserve">
     <value>已停用</value>
   </data>
-  <data name="EnablePluginInXlplugins" xml:space="preserve">
-    <value>請在 /xlplugins 啟用 {0}。</value>
-  </data>
   <data name="Install" xml:space="preserve">
     <value>安裝</value>
   </data>

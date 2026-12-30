@@ -126,9 +126,6 @@ Ctrl을 누른 채 클릭하면 이 캐릭터의 표시를 지웁니다. 소지�
   <data name="Disabled" xml:space="preserve">
     <value>비활성화</value>
   </data>
-  <data name="EnablePluginInXlplugins" xml:space="preserve">
-    <value>/xlplugins에서 {0}을(를) 활성화하세요.</value>
-  </data>
   <data name="Install" xml:space="preserve">
     <value>설치</value>
   </data>

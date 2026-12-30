@@ -48,9 +48,6 @@
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVault 已安裝但未啟用。</value>
   </data>
-  <data name="EnableMogVaultInXlplugins" xml:space="preserve">
-    <value>請在 /xlplugins 啟用 MogVault。</value>
-  </data>
   <data name="MogVaultInstalledButNotReady" xml:space="preserve">
     <value>MogVault 已安裝，但尚未就緒。</value>
   </data>

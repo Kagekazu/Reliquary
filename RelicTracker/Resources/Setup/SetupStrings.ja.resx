@@ -126,9 +126,6 @@ Ctrlを押しながらクリックすると、このキャラクターのチェ�
   <data name="Disabled" xml:space="preserve">
     <value>無効</value>
   </data>
-  <data name="EnablePluginInXlplugins" xml:space="preserve">
-    <value>/xlpluginsで{0}を有効にしてください。</value>
-  </data>
   <data name="Install" xml:space="preserve">
     <value>インストール</value>
   </data>

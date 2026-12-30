@@ -125,7 +125,7 @@ public sealed partial class PluginUI
     private void DrawHelperRow(Helper helper)
     {
         var (label, recovery) = HelperState(helper);
-        var color = StatusColor(helper.Ready ? StatusChipKind.Ok : helper.Needed ? StatusChipKind.Warn : StatusChipKind.Muted);
+        var color = helper.Ready ? AccentColor : helper.Needed ? WarningColor : MutedColor;
         var usedBy = helper.Lines is null ? SetupStrings.EveryRelic : string.Join(", ", helper.Lines.Select(line => GameText.Name(line)));
         var help = string.Join("\n\n", new[] { helper.UsedFor, $"{SetupStrings.HelperColumnUsedBy}: {usedBy}", recovery }.OfType<string>());
         if (helper.Enabled || HelperInstaller.IsBlocked(helper.Name) || HelperInstaller.Installing == helper.Name)
@@ -174,7 +174,7 @@ public sealed partial class PluginUI
         _ when HelperInstaller.IsBlocked(helper.Name) => (helper.Installed ? SetupStrings.NotReady : SetupStrings.NotInstalled, Loc.Format(SetupStrings.TurnOffFirst, "Boss Mod Reborn")),
         (false, _, _) when HelperInstaller.Failed == helper.Name => (SetupStrings.InstallFailed, Loc.Format(SetupStrings.InstallPluginInXlplugins, helper.Name)),
         (false, _, _) => (SetupStrings.NotInstalled, null),
-        (_, false, _) => (SetupStrings.Disabled, Loc.Format(SetupStrings.EnablePluginInXlplugins, helper.Name)),
+        (_, false, _) => (SetupStrings.Disabled, null),
         (_, _, false) => (SetupStrings.NotReady, helper.Setup),
         _ => (helper.BusyLabel ?? SetupStrings.Ready, null),
     };
