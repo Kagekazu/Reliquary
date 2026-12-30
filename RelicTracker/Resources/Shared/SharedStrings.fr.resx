@@ -74,9 +74,6 @@
   <data name="MaterialsPageUsesMogVault" xml:space="preserve">
     <value>La page Matériaux utilise MogVault pour compter les objets dans tout votre inventaire.</value>
   </data>
-  <data name="InstallMogVaultFromXlplugins" xml:space="preserve">
-    <value>Installez MogVault depuis /xlplugins.</value>
-  </data>
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVault est installé mais désactivé.</value>
   </data>

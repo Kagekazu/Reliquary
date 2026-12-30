@@ -318,7 +318,7 @@ public sealed partial class PluginUI
                 break;
             case MaterialGroup.Gather:
                 var missing = rows.Where(row => row.Resolved && row.Short > 0 && row.ItemId != 0 && (ExchangeStage(line, row) is not { } stage || CanFishFor(line, stage))).ToArray();
-                if (missing.Any(row => row.Obtain == "gather") && !GatherChillIpc.IsReady && GatherChillIpc.IsInstalled)
+                if (missing.Any(row => row.Obtain == "gather") && !GatherChillIpc.IsReady)
                 {
                     DrawSetUpButton("Gather & Chill");
                 }

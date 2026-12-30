@@ -99,6 +99,36 @@ namespace RelicTracker.Resources.Setup {
             }
         }
 
+        internal static string Enable {
+            get {
+                return ResourceManager.GetString("Enable", resourceCulture);
+            }
+        }
+
+        internal static string Install {
+            get {
+                return ResourceManager.GetString("Install", resourceCulture);
+            }
+        }
+
+        internal static string InstallFailed {
+            get {
+                return ResourceManager.GetString("InstallFailed", resourceCulture);
+            }
+        }
+
+        internal static string InstallHelperHelp {
+            get {
+                return ResourceManager.GetString("InstallHelperHelp", resourceCulture);
+            }
+        }
+
+        internal static string Installing {
+            get {
+                return ResourceManager.GetString("Installing", resourceCulture);
+            }
+        }
+
         internal static string RelicStats {
             get {
                 return ResourceManager.GetString("RelicStats", resourceCulture);
@@ -528,6 +558,12 @@ namespace RelicTracker.Resources.Setup {
         internal static string Syncing {
             get {
                 return ResourceManager.GetString("Syncing", resourceCulture);
+            }
+        }
+
+        internal static string TurnOffFirst {
+            get {
+                return ResourceManager.GetString("TurnOffFirst", resourceCulture);
             }
         }
 

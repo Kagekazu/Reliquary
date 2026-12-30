@@ -43,6 +43,9 @@ public sealed partial class PluginUI
             new("Artisan", SetupStrings.CraftsRelicWeaponTurnIns, SetupStrings.UpdateArtisanForRelicLists,
                 ArtisanIpc.IsInstalled, ArtisanIpc.IsEnabled, artisanReady, artisanReady && ArtisanIpc.IsBusy() ? SetupStrings.Crafting : null,
                 [ZodiacLine, PhantomLine, LucisLine, SkysteelLine, ResplendentLine, SplendorousLine]),
+            new("Gather & Chill", SetupStrings.GatherMaterialsOrSaveGatherList, Wait("Gather & Chill"),
+                GatherChillIpc.IsInstalled, GatherChillIpc.IsEnabled, gatherChillReady, gatherChillReady && GatherChillIpc.IsBusy() ? SetupStrings.Gathering : null,
+                [LucisLine, SkysteelLine, SplendorousLine]),
             new("WahTools", SetupStrings.WahToolsCatchesFish, Wait("WahTools"),
                 IpcGate.IsInstalled("WahTools"), WahToolsIpc.IsEnabled, WahToolsIpc.IsReady, null, [ZodiacLine, LucisLine, SkysteelLine, SplendorousLine]),
             new("Questionable", SetupStrings.QuestionableRunsRelicQuests, Wait("Questionable"),
@@ -61,14 +64,6 @@ public sealed partial class PluginUI
             new("Ice's Cosmic Exploration", SetupStrings.IceRunsCosmicTools, Wait("Ice's Cosmic Exploration"),
                 IpcGate.IsInstalled("ICE"), IceIpc.IsEnabled, IceIpc.IsReady, null, [CosmicLine]),
         ];
-
-        // Gather & Chill isn't released yet: only list it for people who have a build installed.
-        if (GatherChillIpc.IsInstalled)
-        {
-            helpers.Insert(3, new("Gather & Chill", SetupStrings.GatherMaterialsOrSaveGatherList, Wait("Gather & Chill"),
-                true, GatherChillIpc.IsEnabled, gatherChillReady, gatherChillReady && GatherChillIpc.IsBusy() ? SetupStrings.Gathering : null,
-                [LucisLine, SkysteelLine, SplendorousLine]));
-        }
 
         var started = GetStatuses().Where(status => status.StepsDone > 0 && status.JobsComplete < status.Line.Jobs)
             .Select(status => status.Line.CollectType).ToHashSet(StringComparer.Ordinal);
@@ -127,18 +122,58 @@ public sealed partial class PluginUI
         }
     }
 
-    private static void DrawHelperRow(Helper helper)
+    private void DrawHelperRow(Helper helper)
     {
         var (label, recovery) = HelperState(helper);
+        var color = StatusColor(helper.Ready ? StatusChipKind.Ok : helper.Needed ? StatusChipKind.Warn : StatusChipKind.Muted);
         var usedBy = helper.Lines is null ? SetupStrings.EveryRelic : string.Join(", ", helper.Lines.Select(line => GameText.Name(line)));
-        Widgets.SettingRow(helper.Name, ImGui.CalcTextSize(label),
-            () => ImGui.TextColored(StatusColor(helper.Ready ? StatusChipKind.Ok : helper.Needed ? StatusChipKind.Warn : StatusChipKind.Muted), label),
-            string.Join("\n\n", new[] { helper.UsedFor, $"{SetupStrings.HelperColumnUsedBy}: {usedBy}", recovery }.OfType<string>()));
+        var help = string.Join("\n\n", new[] { helper.UsedFor, $"{SetupStrings.HelperColumnUsedBy}: {usedBy}", recovery }.OfType<string>());
+        if (helper.Enabled || HelperInstaller.IsBlocked(helper.Name) || HelperInstaller.Installing == helper.Name)
+        {
+            Widgets.SettingRow(helper.Name, ImGui.CalcTextSize(label), () => ImGui.TextColored(color, label), help);
+            return;
+        }
+
+        var button = helper.Installed ? SetupStrings.Enable : SetupStrings.Install;
+        var style = ImGui.GetStyle();
+        var width = ImGui.CalcTextSize(label).X + style.ItemSpacing.X + ImGui.CalcTextSize(button).X + (style.FramePadding.X * 2f);
+        Widgets.SettingRow(helper.Name, new(width, ImGui.GetFrameHeight()), () =>
+        {
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(color, label);
+            ImGui.SameLine();
+            using var disabled = ImRaii.Disabled(HelperInstaller.Installing is not null);
+            if (ImGui.Button(button))
+            {
+                if (helper.Installed)
+                {
+                    HelperInstaller.Enable(helper.Name);
+                }
+                else
+                {
+                    _ = InstallHelper(helper.Name);
+                }
+            }
+
+            if (!helper.Installed)
+            {
+                Widgets.Tooltip(Loc.Format(SetupStrings.InstallHelperHelp, HelperInstaller.Sources[helper.Name].Repo));
+            }
+        }, help);
+    }
+
+    private async Task InstallHelper(string name)
+    {
+        await HelperInstaller.Install(name);
+        helperCacheTick = 0;
     }
 
     private static (string Label, string? Recovery) HelperState(Helper helper) => (helper.Installed, helper.Enabled, helper.Ready) switch
     {
-        (false, _, _) => (SetupStrings.NotInstalled, Loc.Format(SetupStrings.InstallPluginInXlplugins, helper.Name)),
+        _ when HelperInstaller.Installing == helper.Name => (SetupStrings.Installing, null),
+        _ when HelperInstaller.IsBlocked(helper.Name) => (helper.Installed ? SetupStrings.NotReady : SetupStrings.NotInstalled, Loc.Format(SetupStrings.TurnOffFirst, "Boss Mod Reborn")),
+        (false, _, _) when HelperInstaller.Failed == helper.Name => (SetupStrings.InstallFailed, Loc.Format(SetupStrings.InstallPluginInXlplugins, helper.Name)),
+        (false, _, _) => (SetupStrings.NotInstalled, null),
         (_, false, _) => (SetupStrings.Disabled, Loc.Format(SetupStrings.EnablePluginInXlplugins, helper.Name)),
         (_, _, false) => (SetupStrings.NotReady, helper.Setup),
         _ => (helper.BusyLabel ?? SetupStrings.Ready, null),

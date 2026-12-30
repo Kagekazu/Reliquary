@@ -45,9 +45,6 @@
   <data name="MaterialsPageUsesMogVault" xml:space="preserve">
     <value>素材頁面使用 MogVault 統計物品欄中的物品。</value>
   </data>
-  <data name="InstallMogVaultFromXlplugins" xml:space="preserve">
-    <value>請從 /xlplugins 安裝 MogVault。</value>
-  </data>
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVault 已安裝但未啟用。</value>
   </data>

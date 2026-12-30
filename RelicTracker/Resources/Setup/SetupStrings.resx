@@ -128,6 +128,25 @@
   <data name="EnablePluginInXlplugins" xml:space="preserve">
     <value>Enable {0} in /xlplugins.</value>
   </data>
+  <data name="Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Installing" xml:space="preserve">
+    <value>Installing</value>
+  </data>
+  <data name="InstallHelperHelp" xml:space="preserve">
+    <value>Adds this repository to Dalamud and installs the plugin:
+{0}</value>
+  </data>
+  <data name="TurnOffFirst" xml:space="preserve">
+    <value>Turn off {0} first.</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Install failed</value>
+  </data>
   <data name="NotReady" xml:space="preserve">
     <value>Not ready</value>
   </data>

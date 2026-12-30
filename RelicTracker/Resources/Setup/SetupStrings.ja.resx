@@ -129,6 +129,25 @@ Ctrlを押しながらクリックすると、このキャラクターのチェ�
   <data name="EnablePluginInXlplugins" xml:space="preserve">
     <value>/xlpluginsで{0}を有効にしてください。</value>
   </data>
+  <data name="Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>有効にする</value>
+  </data>
+  <data name="Installing" xml:space="preserve">
+    <value>インストール中</value>
+  </data>
+  <data name="InstallHelperHelp" xml:space="preserve">
+    <value>このリポジトリをDalamudに追加し、プラグインをインストールします：
+{0}</value>
+  </data>
+  <data name="TurnOffFirst" xml:space="preserve">
+    <value>先に{0}を無効にしてください。</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>インストール失敗</value>
+  </data>
   <data name="NotReady" xml:space="preserve">
     <value>準備中</value>
   </data>

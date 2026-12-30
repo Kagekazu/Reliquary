@@ -56,7 +56,7 @@ namespace RelicTracker.Resources.Shared {
                 return ResourceManager.GetString("CloseSetup", resourceCulture);
             }
         }
-        
+
         internal static string ThemeTooltip {
             get {
                 return ResourceManager.GetString("ThemeTooltip", resourceCulture);
@@ -114,12 +114,6 @@ namespace RelicTracker.Resources.Shared {
         internal static string HelpersToSetUp {
             get {
                 return ResourceManager.GetString("HelpersToSetUp", resourceCulture);
-            }
-        }
-
-        internal static string InstallMogVaultFromXlplugins {
-            get {
-                return ResourceManager.GetString("InstallMogVaultFromXlplugins", resourceCulture);
             }
         }
 
