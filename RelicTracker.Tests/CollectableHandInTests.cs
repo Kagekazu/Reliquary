@@ -185,6 +185,29 @@ public class CollectableHandInTests
     }
 
     [Theory]
+    [InlineData(140, 1)]
+    [InlineData(23, 1)]
+    [InlineData(19, 3)]
+    [InlineData(10, 7)]
+    public void CraftsInSmallerBatchesThanFish(int freeSlots, int expectedRounds)
+    {
+        uint made = 0, held = 0;
+        var rounds = 0;
+        while (made < 18)
+        {
+            var (step, amount) = FishBatch.NextCraft(18 - made, held, freeSlots - (int)held);
+            Assert.NotEqual(FishStep.Full, step);
+            Assert.True(step == FishStep.HandIn ? held > 0 : amount > 0 && freeSlots - held - amount >= FishBatch.CraftSpareSlots);
+            (made, held) = step == FishStep.HandIn ? (made, 0) : (made + amount, held + amount);
+            Assert.True(++rounds < 100);
+        }
+
+        Assert.Equal(expectedRounds, rounds);
+        Assert.Equal((FishStep.Full, 0u), FishBatch.NextCraft(1, 0, 9));
+        Assert.Equal((FishStep.HandIn, 0u), FishBatch.NextCraft(1, 3, 9));
+    }
+
+    [Theory]
     [InlineData(140)]
     [InlineData(35)]
     [InlineData(20)]

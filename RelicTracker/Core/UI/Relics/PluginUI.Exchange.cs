@@ -153,9 +153,9 @@ public sealed partial class PluginUI
 
     private StepAction CollectableCraftAction(RelicLine line, string stepName, int slot, uint item) =>
         CollectAction(line, stepName, slot, item, RelicsStrings.RunnerCraft, amount =>
-            CraftAllAction(Loc.Format(RelicsStrings.RunnerCraft, $"{amount:N0} × {ItemDisplayNames.Resolve(item)}"), () => [(item, false, (int)amount)]));
+            CraftAllAction(Loc.Format(RelicsStrings.RunnerCraft, $"{amount:N0} × {ItemDisplayNames.Resolve(item)}"), () => [(item, false, (int)amount)]), crafted: true);
 
-    private StepAction CollectAction(RelicLine line, string stepName, int slot, uint item, string label, Func<uint, StepAction> collect)
+    private StepAction CollectAction(RelicLine line, string stepName, int slot, uint item, string label, Func<uint, StepAction> collect, bool crafted = false)
     {
         var sources = HandInSources(ExchangeSlotFor(line, stepName, slot, out _)!);
         var component = ExchangeSourceFor(line, stepName, slot, [item])!.Value.Component;
@@ -172,7 +172,8 @@ public sealed partial class PluginUI
 
         (List<StepAction> Actions, List<ManualStep> Manual) PlanRound()
         {
-            var (step, amount) = FishBatch.Next(Left(), Held(), GameBagWorld.EmptySlots);
+            var (step, amount) = crafted ? FishBatch.NextCraft(Left(), Held(), GameBagWorld.EmptySlots)
+                : FishBatch.Next(Left(), Held(), GameBagWorld.EmptySlots);
             if (step == FishStep.Full)
             {
                 return ([], [RelicsStrings.BagsFullStopped]);
