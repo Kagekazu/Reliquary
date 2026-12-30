@@ -3,6 +3,7 @@ using RelicTracker.IPC;
 using RelicTracker.Resources;
 using RelicTracker.Resources.Relics;
 using RelicTracker.Runner;
+using RelicTracker.Runner.Collectables;
 using RelicTracker.Runner.Fates;
 using RelicTracker.Runner.Occult;
 
@@ -189,13 +190,32 @@ public sealed partial class PluginUI
             : Loc.Format(RelicsStrings.RunnerGathered, gathered, wanted);
     }
 
-    private static StepAction FishAction(uint item, uint amount, string what, Func<bool> isDone, int minCollectability = 0) => new(
-        Loc.Format(RelicsStrings.RunnerFish, what),
-        () => WahToolsIpc.TryCatch(item, amount, minCollectability, out var error) ? null : error,
-        WahToolsIpc.IsCatching,
-        isDone,
-        WahToolsIpc.StopOurs,
-        WahToolsIpc.ReleaseIfOurs);
+    private static StepAction FishAction(uint item, uint amount, string what, Func<bool> isDone, int minCollectability = 0, Func<bool>? enoughToHandIn = null)
+    {
+        var bagsLow = false;
+        bool BagsLow() => bagsLow |= GameBagWorld.BagsLoaded && FishBatch.BagsLow(GameBagWorld.EmptySlots);
+
+        return new(
+            Loc.Format(RelicsStrings.RunnerFish, what),
+            () =>
+            {
+                bagsLow = false;
+                return BagsLow() ? RelicsStrings.BagsFullStopped : WahToolsIpc.TryCatch(item, amount, minCollectability, out var error) ? null : error;
+            },
+            () =>
+            {
+                if (BagsLow() || enoughToHandIn?.Invoke() == true)
+                {
+                    WahToolsIpc.EndCatch();
+                }
+
+                return WahToolsIpc.IsCatching();
+            },
+            () => isDone() || (enoughToHandIn is not null && (bagsLow || enoughToHandIn())),
+            WahToolsIpc.StopOurs,
+            WahToolsIpc.ReleaseIfOurs,
+            () => bagsLow ? RelicsStrings.BagsFullStopped : null);
+    }
 
     private static void RunnerLog(string message) => Svc.Log.Information($"[Reliquary] {message}");
 

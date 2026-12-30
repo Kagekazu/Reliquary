@@ -300,9 +300,7 @@ public sealed partial class PluginUI
                     products.Add(item);
                     break;
                 case "gather" when ReducedComponent(line, stepName, slot, itemId) is { } component:
-                    var parts = component.Need - (int)GetOnCharacterItemCount(component.Item);
-                    gathers.Add(new(component.Item, (uint)parts, $"{parts:N0} × {ItemDisplayNames.Resolve(component.Item)}",
-                        () => GetOnCharacterItemCount(component.Item) >= component.Need));
+                    gathers.Add(ComponentTarget(component));
                     break;
                 case "gather" when withTurnIn && MissingForTalk() is null && GatherChillIpc.IsReady && GatherChillIpc.CanGather(itemId)
                                    && ExchangeSourceFor(line, stepName, slot, [itemId]) is not null:
@@ -311,17 +309,17 @@ public sealed partial class PluginUI
                 case "gather" when item.Resolved && GatherChillIpc.IsReady && GatherChillIpc.CanGather(itemId):
                     gathers.Add(new(itemId, remaining, what, () => StepItemRemaining(line, stepName, slot, itemId) == 0));
                     break;
-                case "fish" when ExchangeSourceFor(line, stepName, slot, [itemId]) is var (_, collectable):
+                case "fish" when ExchangeSourceFor(line, stepName, slot, [itemId]) is not null:
                     if (withTurnIn && MissingForTalk() is null && WahToolsIpc.IsReady && WahToolsIpc.CanCatch(itemId))
                     {
-                        fish.Add(CollectableFishAction(line, stepName, slot, itemId, collectable.MinCollectability));
+                        fish.Add(CollectableFishAction(line, stepName, slot, itemId));
                         break;
                     }
 
                     manual.Add(ToGet(itemId, item.Name, remaining, () => StepItemLeft(line, stepName, slot, itemId), WahToolsIpc.IsReady ? null : "WahTools",
                         caught => Loc.Format(RelicsStrings.RunnerCatchCollectable, caught)));
                     break;
-                case "fish" when item.Resolved && WahToolsIpc.IsReady:
+                case "fish" when item.Resolved && WahToolsIpc.IsReady && WahToolsIpc.CanCatch(itemId):
                     fish.Add(FishAction(itemId, remaining, what, () => StepItemRemaining(line, stepName, slot, itemId) == 0));
                     break;
                 case "content" when itemId == Alexandrite && slot < line.JobList.Count:
@@ -457,15 +455,27 @@ public sealed partial class PluginUI
 
                 var job = CraftJob(line, slot);
                 manual.AddRange(CraftMaterialsToGet(CraftMaterials(CraftTargets(line, stepName, slot), job, itemId => listed.GetValueOrDefault(itemId))));
-                crafts.Add(WithCraftPrep(new(
-                    Loc.Format(RelicsStrings.RunnerCraft, string.Join(", ", products.Select(item => item.Name))),
-                    () => ArtisanIpc.TryStartRelicToolList(stepName, craftSlot, out var error) ? null : error,
-                    ArtisanIpc.IsCrafting,
-                    () => productIds.All(id => StepItemRemaining(line, stepName, slot, id) == 0),
-                    () => { },
-                    null,
-                    () => ArtisanIpc.IsListHalted() ? Resources.Integrations.IntegrationsStrings.ArtisanPausedTheList
-                        : products.Any(item => item.Hq && GetOnCharacterItemCount(item.ItemId) > GetOnCharacterHqCount(item.ItemId)) ? RelicsStrings.CraftNeedsHighQuality : null), () => CraftTargets(line, stepName, slot), job));
+                var craftLabel = Loc.Format(RelicsStrings.RunnerCraft, string.Join(", ", products.Select(item => item.Name)));
+                if (CraftsOneByOne(stepName))
+                {
+                    crafts.Add(CraftOneByOneAction(craftLabel, line, stepName, slot));
+                }
+                else if (ExchangeSourceFor(line, stepName, slot, productIds) is null || (withTurnIn && MissingForTalk() is not null))
+                {
+                    crafts.Add(WithCraftPrep(new(
+                        craftLabel,
+                        () => ArtisanIpc.TryStartRelicToolList(stepName, craftSlot, out var error) ? null : error,
+                        ArtisanIpc.IsCrafting,
+                        () => productIds.All(id => StepItemRemaining(line, stepName, slot, id) == 0),
+                        () => { },
+                        null,
+                        () => ArtisanIpc.IsListHalted() ? Resources.Integrations.IntegrationsStrings.ArtisanPausedTheList
+                            : products.Any(item => item.Hq && GetOnCharacterItemCount(item.ItemId) > GetOnCharacterHqCount(item.ItemId)) ? RelicsStrings.CraftNeedsHighQuality : null), () => CraftTargets(line, stepName, slot), job));
+                }
+                else if (withTurnIn)
+                {
+                    crafts.AddRange(productIds.Select(id => CollectableCraftAction(line, stepName, slot, id)));
+                }
             }
             else
             {

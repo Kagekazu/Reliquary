@@ -11,9 +11,11 @@ public static class FishBatch
     public static (FishStep Step, uint Amount) Next(uint missing, uint held, int freeSlots)
     {
         var room = (uint)Math.Max(0, freeSlots - SpareSlots);
-        return missing <= room ? (FishStep.Catch, missing)
+        return missing <= room && (held == 0 || room >= SmallestBatch) ? (FishStep.Catch, missing)
             : held > 0 ? (FishStep.HandIn, 0)
             : room >= SmallestBatch ? (FishStep.Catch, room)
             : (FishStep.Full, 0);
     }
+
+    public static bool BagsLow(int freeSlots) => freeSlots <= SpareSlots;
 }

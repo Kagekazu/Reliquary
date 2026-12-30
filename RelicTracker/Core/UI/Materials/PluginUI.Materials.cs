@@ -50,11 +50,18 @@ public sealed partial class PluginUI
             cachedShoppingMaterials[line.CollectType] = materials = data.Expansions.TryGetValue(line.Expansion, out var sheet)
                 ? MergeByMaterial([.. ShoppingListBuilder.Build(sheet, StatusOf(line), GetOwnership(), ownedLookup, data.MaterialSources,
                     config.LucisFirstJob, IsQuestDone, UsedToward), .. NovusMateriaRows(line, Enumerable.Range(0, line.Jobs), ownedLookup)])
+                    .ConvertAll(row => WithTraded(line, row, ownedLookup))
                 : [];
         }
 
         return materials;
     }
+
+    private ShoppingMaterialRow WithTraded(RelicLine line, ShoppingMaterialRow row, Func<uint, uint> ownedLookup) =>
+        row.Obtain is "fish" or "gather" && row.ForSteps.SelectMany(step => Enumerable.Range(0, line.JobList.Count).Select(slot => ExchangeCount(line, step, slot, [row.ItemId], ownedLookup)))
+            .FirstOrDefault(count => count is not null) is { } count
+            ? row with { Need = count.Need, OwnedInventory = count.Inventory, OwnedQuestCredit = count.Credit }
+            : row;
 
     private void RefreshShoppingCache()
     {

@@ -17,6 +17,7 @@ internal static class WahToolsIpc
     [EzIPC("Hunter.HuntMob")] private static Func<uint, int, bool, bool> HuntMob { get; set; } = null!;
     [EzIPC("Hunter.Stop")] private static Func<bool> StopHunt { get; set; } = null!;
     private static bool _catching;
+    private static bool _ending;
     private static bool _hunting;
 
     static WahToolsIpc() => EzIPC.Init(typeof(WahToolsIpc), InternalName, SafeWrapper.AnyException);
@@ -91,6 +92,16 @@ internal static class WahToolsIpc
         }
     }
 
+    // IsCatching stays true until the rod is away; a trip can't start before that.
+    public static void EndCatch()
+    {
+        if (_catching && !_ending && CatchStatus()?.StartsWith("fishing", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            _ending = true;
+            StopCatch();
+        }
+    }
+
     // Stop ends every catch WahTools is running, so only send it for ours.
     public static void StopOurs()
     {
@@ -105,7 +116,7 @@ internal static class WahToolsIpc
     {
         if (_catching)
         {
-            _catching = false;
+            _catching = _ending = false;
             ReleaseHeldFish();
         }
     }

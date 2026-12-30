@@ -167,8 +167,14 @@ public sealed partial class PluginUI
                 chainLine = null;
                 stepRunnerTitle = $"{GameText.Name(stepName)}: {label}";
                 StartRun($"materials|{stepName}|{slotIndex}",
-                    [WithCraftPrep(ArtisanListAction(label, stepName, craftSlot), () => CraftTargets(line, stepName, slotIndex), CraftJob(line, slotIndex))], []);
+                    [CraftsOneByOne(stepName) ? CraftOneByOneAction(label, line, stepName, slotIndex)
+                        : WithCraftPrep(ArtisanListAction(label, stepName, craftSlot), () => CraftTargets(line, stepName, slotIndex), CraftJob(line, slotIndex))], []);
             }
+        }
+
+        if (CraftsOneByOne(stepName))
+        {
+            return;
         }
 
         Widgets.Tooltip(isTools ? RelicsStrings.ArtisanToolTooltip
@@ -218,20 +224,7 @@ public sealed partial class PluginUI
         MaterialCount Count(ExpansionMaterialRow row, uint need)
         {
             var ids = row.MaterialIds;
-            if (ExchangeSourceFor(line, stepName, slotIndex, ids) is var (component, source))
-            {
-                var toward = CollectableValue.Toward(component.Need, source.PerCollectable, GetOnCharacterItemCount(component.Item), HeldValue(source));
-                return new(toward.Need, toward.Held, toward.Credit);
-            }
-
-            if (ItemExchangeFor(line, stepName, slotIndex, ids) is { } trade)
-            {
-                need = (uint)((trade.Need + trade.ReceiveCount - 1) / trade.ReceiveCount * trade.CostCount);
-                return new(need, ShoppingListBuilder.OwnedTowardNeed(ids, need, ownedLookup),
-                    Math.Min(need, GetOnCharacterItemCount(trade.Item) / (uint)trade.ReceiveCount * (uint)trade.CostCount));
-            }
-
-            return new(need, ShoppingListBuilder.OwnedTowardNeed(ids, need, ownedLookup),
+            return ExchangeCount(line, stepName, slotIndex, ids, ownedLookup) ?? new(need, ShoppingListBuilder.OwnedTowardNeed(ids, need, ownedLookup),
                 ShoppingListBuilder.QuestCreditFor(stepName, row.ItemId, 1, questIndex, ownedLookup, isTools ? slotIndex : -1)
                 + UsedToward(line, stepName, slotIndex, row, need));
         }

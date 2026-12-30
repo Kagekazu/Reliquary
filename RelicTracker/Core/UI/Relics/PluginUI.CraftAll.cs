@@ -5,6 +5,7 @@ using RelicTracker.IPC;
 using RelicTracker.Resources;
 using RelicTracker.Resources.Relics;
 using RelicTracker.Runner;
+using RelicTracker.Runner.Collectables;
 using RelicTracker.Runner.Crafting;
 
 namespace RelicTracker;
@@ -18,7 +19,9 @@ public sealed partial class PluginUI
 
     private sealed record CraftTarget(uint Item, bool Hq, int Total)
     {
-        public int Missing => Math.Max(0, Total - (int)BagCount(Item, Hq));
+        public int Missing => Math.Max(0, Total - Held(Item, Hq));
+
+        public static int Held(uint item, bool hq) => (int)(hq ? GetOnCharacterHqCount(item) : GetOnCharacterItemCount(item));
     }
 
     private unsafe bool CanDesynthesizeFor(uint part)
@@ -85,46 +88,31 @@ public sealed partial class PluginUI
         () => !parts.Any(part => GetOnCharacterItemCount(part.Aged) > 0 && GetOnCharacterItemCount(part.Part) < part.Wanted),
         run => run.Failure == DesynthFailure.None ? null : RelicsStrings.DesynthFailed);
 
-    private StepAction CraftAllAction(string label, IReadOnlyList<(uint Item, bool Hq, int Short)> items)
+    private StepAction CraftAllAction(string label, Func<IReadOnlyList<(uint Item, bool Hq, int Short)>> items)
     {
         CraftTarget[] targets = [];
-        HashSet<uint> givenUp = [];
-        HashSet<uint> provenHq = [];
-        (CraftTarget Target, int Missing)? last = null;
-        var fetched = false;
+        CraftTurns turns = new();
         var rounds = 0;
 
         (List<StepAction> Actions, List<ManualStep> Manual) Plan()
         {
             rounds++;
-            if (last is var (crafted, before))
-            {
-                (crafted.Missing < before ? provenHq : givenUp).Add(crafted.Item);
-            }
-
-            last = null;
             var open = targets.Where(target => target.Missing > 0).ToList();
             var job = (Job)Svc.PlayerState.ClassJob.RowId;
-            if (!fetched)
+            CraftPlan.Result FromBags(uint item, int amount) => CraftPlan.Make([(item, amount)], job,
+                new(id => (int)GetOnCharacterItemCount(id), KnownRecipes, JobLevel, _ => 0, _ => false, _ => false, _ => false, _ => false));
+
+            while (turns.Next([.. open.Select(target => new CraftWant(target.Item, target.Hq, target.Missing))], (item, amount) => FromBags(item, amount).Materials.Count == 0) is { } turn)
             {
-                fetched = true;
-                if (FetchActions(CraftMaterials(open.Select(target => (target.Item, target.Missing)), job)) is { Count: > 0 } fetch)
+                if (!turn.Fetch)
+                {
+                    StepAction[] steps = [.. FromBags(turn.Item, turn.Amount).Crafts.Select(CraftRecipeAction)];
+                    return ([.. new[] { DismountAction() }.Concat(steps).Append(LeaveCraftingAction(steps[^1].Label)).Select(Tolerant)], []);
+                }
+
+                if (FetchActions(CraftMaterials([(turn.Item, turn.Amount)], job)) is { Count: > 0 } fetch)
                 {
                     return ([.. fetch.Select(Tolerant)], []);
-                }
-            }
-
-            foreach (var target in open.Where(target => !givenUp.Contains(target.Item)))
-            {
-                // A normal-quality result wastes rare materials, so the first one shows whether the rest can go.
-                for (var amount = target.Hq && !provenHq.Contains(target.Item) ? 1 : target.Missing; amount > 0; amount--)
-                {
-                    var plan = CraftPlan.Make([(target.Item, amount)], job, new(item => (int)GetOnCharacterItemCount(item), KnownRecipes, JobLevel, _ => 0, _ => false, _ => false, _ => false, _ => false));
-                    if (plan.Materials.Count == 0)
-                    {
-                        last = (target, target.Missing);
-                        return ([Tolerant(DismountAction()), .. plan.Crafts.Select(step => Tolerant(CraftRecipeAction(step)))], []);
-                    }
                 }
             }
 
@@ -137,6 +125,11 @@ public sealed partial class PluginUI
                 manual.Add(Loc.Format(RelicsStrings.GatherNeedsHome, WorldName(HomeWorld)));
             }
 
+            if (materials.Any(material => material.Source == CraftPlan.ESource.Fishing) && FishBatch.BagsLow(GameBagWorld.EmptySlots))
+            {
+                manual.Add(RelicsStrings.BagsFullStopped);
+            }
+
             return ([], manual);
         }
 
@@ -144,10 +137,8 @@ public sealed partial class PluginUI
             label,
             () =>
             {
-                targets = [.. items.Select(item => new CraftTarget(item.Item, item.Hq, (int)BagCount(item.Item, item.Hq) + item.Short))];
-                (fetched, last) = (false, null);
-                givenUp.Clear();
-                provenHq.Clear();
+                targets = [.. items().Select(item => new CraftTarget(item.Item, item.Hq, CraftTarget.Held(item.Item, item.Hq) + item.Short))];
+                turns = new();
                 return new ProgressLoop(() => Environment.TickCount64, () => targets.All(target => target.Missing == 0), () => rounds, Plan);
             },
             () => targets.Length > 0 && targets.All(target => target.Missing == 0),
@@ -163,6 +154,20 @@ public sealed partial class PluginUI
             return true;
         },
         () => !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted],
+        string.Empty) with
+    {
+        Quiet = true,
+    };
+
+    // Artisan can leave the crafting log open, and no trip starts from there.
+    private static StepAction LeaveCraftingAction(string label) => RetryAction(
+        label,
+        () =>
+        {
+            CraftingLog.Close();
+            return true;
+        },
+        () => !CraftingLog.Open,
         string.Empty) with
     {
         Quiet = true,

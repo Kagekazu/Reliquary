@@ -155,6 +155,29 @@ public class BundledDataTests
     }
 
     [Fact]
+    public void EveryTradeInBelongsToOneStepAndJob()
+    {
+        var traded = Load<Dictionary<string, CollectableExchange>>("collectable_exchanges.json").Values.SelectMany(exchange => exchange.Steps)
+            .SelectMany(step => step.Value.Slots.SelectMany((entry, slot) => entry.Components.SelectMany(component => component.Sources.Select(source => source.Collectable))
+                .Concat(entry.ItemExchanges.Select(trade => trade.CostItem)).Distinct().Select(item => (Item: item, Step: step.Key, Slot: slot))))
+            .ToLookup(entry => entry.Item);
+        var rows = Load<JsonElement>("tool_extra_materials.json").EnumerateObject().Where(sheet => sheet.Value.ValueKind == JsonValueKind.Array)
+            .SelectMany(sheet => sheet.Value.EnumerateArray())
+            .Where(row => row.TryGetProperty("obtain", out var obtain) && obtain.GetString() is "fish" or "gather" or "craft")
+            .Select(row => (Item: row.GetProperty("materialIds")[0].GetUInt32(), Step: row.GetProperty("step").GetString()!,
+                Slot: row.TryGetProperty("jobs", out var jobs) ? jobs.EnumerateArray().Select(job => job.GetBoolean()).ToList() : []))
+            .Where(row => traded.Contains(row.Item)).ToList();
+        Assert.Equal(106, rows.Count);
+        Assert.Equal(rows.Count, rows.DistinctBy(row => row.Item).Count());
+        Assert.All(rows, row =>
+        {
+            var stage = Assert.Single(traded[row.Item]);
+            Assert.Equal(stage.Step, row.Step);
+            Assert.Equal([stage.Slot], Enumerable.Range(0, row.Slot.Count).Where(slot => row.Slot[slot]));
+        });
+    }
+
+    [Fact]
     public void ExchangesLoadIntoTheirRecords()
     {
         var exchanges = Load<Dictionary<string, CollectableExchange>>("collectable_exchanges.json");

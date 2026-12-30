@@ -32,7 +32,9 @@ public sealed unsafe class GameBagWorld(Func<uint, bool> isWanted) : IBagWorld
 
     private ulong enemy;
 
-    public bool Ready => Svc.Objects.LocalPlayer is not null && !Svc.Condition[ConditionFlag.BetweenAreas]
+    public bool Ready => BagsLoaded;
+
+    public static bool BagsLoaded => Svc.Objects.LocalPlayer is not null && !Svc.Condition[ConditionFlag.BetweenAreas]
                          && Pages.All(page => Container(page) is var bag && bag != null && bag->IsLoaded);
 
     public bool InCombat => Svc.Condition[ConditionFlag.InCombat];

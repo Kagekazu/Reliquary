@@ -1,3 +1,4 @@
+using RelicTracker.Framework;
 using RelicTracker.Runner;
 using RelicTracker.Runner.Collectables;
 using Xunit;
@@ -183,10 +184,46 @@ public class CollectableHandInTests
         Assert.Equal(expectedRounds, rounds);
     }
 
+    [Theory]
+    [InlineData(140)]
+    [InlineData(35)]
+    [InlineData(20)]
+    public void SideCatchesCountAndEndTheTripBeforeTheBagsAreFull(int freeSlots)
+    {
+        const int need = 170;
+        ComponentSource face = new(41301, 902, 4, 0, [new(384, 3)]), bounty = new(41300, 21, 2, 0, [new(9, 1)]);
+        uint owned = 0, faces = 0, bounties = 0, caught = 0;
+        uint Value() => CollectableValue.Of(face, _ => faces) + CollectableValue.Of(bounty, _ => bounties);
+        int Free() => freeSlots - (int)(faces + bounties);
+        uint Left() => CollectableValue.Toward(need, face.PerCollectable, owned, Value()) is var (wanted, held, credit) ? wanted - held - credit : 0;
+        for (var rounds = 0; Left() > 0; rounds++)
+        {
+            Assert.True(rounds < 100);
+            var (step, amount) = FishBatch.Next(Left(), faces + bounties, Free());
+            Assert.NotEqual(FishStep.Full, step);
+            if (step == FishStep.HandIn)
+            {
+                (owned, faces, bounties) = (owned + Value(), 0, 0);
+                continue;
+            }
+
+            for (var (target, bites) = (faces + amount, 0); faces < target && owned + Value() < need && !FishBatch.BagsLow(Free()); bites++)
+            {
+                (faces, bounties, caught) = bites % 4 == 3 ? (faces + 1, bounties, caught + 1) : (faces, bounties + 1, caught);
+            }
+
+            Assert.True(Free() >= FishBatch.SpareSlots);
+        }
+
+        Assert.True(owned + Value() >= need);
+        Assert.InRange(caught, 1u, 18u);
+    }
+
     [Fact]
     public void TradesOtherHeldCollectablesBeforeCallingTheBagsFull()
     {
         Assert.Equal((FishStep.HandIn, 0u), FishBatch.Next(40, 12, 3));
+        Assert.Equal((FishStep.HandIn, 0u), FishBatch.Next(1, 12, FishBatch.SpareSlots + 1));
         Assert.Equal((FishStep.Full, 0u), FishBatch.Next(40, 0, FishBatch.SpareSlots + FishBatch.SmallestBatch - 1));
     }
 }

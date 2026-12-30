@@ -111,14 +111,38 @@ public sealed partial class PluginUI
     private static List<HandInSource> HandInSources(ExchangeSlot entry) => [.. entry.Components.SelectMany(component => component.Sources.Select(source =>
         new HandInSource(source.Collectable, () => GetOnCharacterItemCount(component.Item) >= component.Need ? 0 : CollectableCount(source.Collectable, source.LowestCollectability))))];
 
-    private static uint HeldValue(ComponentSource source) => CollectableValue.Of(source, minimum => CollectableCount(source.Collectable, minimum));
+    private static uint HeldValue(ExchangeComponent component) => (uint)component.Sources.Sum(source =>
+        CollectableValue.Of(source, minimum => CollectableCount(source.Collectable, minimum)));
 
-    private StepAction CollectableFishAction(RelicLine line, string stepName, int slot, uint fish, int minCollectability) =>
-        CollectAction(line, stepName, slot, fish, RelicsStrings.RunnerFish, amount =>
+    private MaterialCount? ExchangeCount(RelicLine line, string stepName, int slot, IReadOnlyList<uint> items, Func<uint, uint> ownedLookup)
+    {
+        if (ExchangeSourceFor(line, stepName, slot, items) is var (component, source))
         {
-            var target = CollectableCount(fish, minCollectability) + amount;
-            return FishAction(fish, amount, $"{amount:N0} × {ItemDisplayNames.Resolve(fish)}", () => CollectableCount(fish, minCollectability) >= target, minCollectability);
+            var toward = CollectableValue.Toward(component.Need, source.PerCollectable, GetOnCharacterItemCount(component.Item), HeldValue(component));
+            return new(toward.Need, toward.Held, toward.Credit);
+        }
+
+        if (ItemExchangeFor(line, stepName, slot, items) is { } trade)
+        {
+            var need = (uint)((trade.Need + trade.ReceiveCount - 1) / trade.ReceiveCount * trade.CostCount);
+            return new(need, ShoppingListBuilder.OwnedTowardNeed(items, need, ownedLookup),
+                Math.Min(need, GetOnCharacterItemCount(trade.Item) / (uint)trade.ReceiveCount * (uint)trade.CostCount));
+        }
+
+        return null;
+    }
+
+    private StepAction CollectableFishAction(RelicLine line, string stepName, int slot, uint fish)
+    {
+        var (component, source) = ExchangeSourceFor(line, stepName, slot, [fish])!.Value;
+        var lowest = source.LowestCollectability;
+        return CollectAction(line, stepName, slot, fish, RelicsStrings.RunnerFish, amount =>
+        {
+            var target = CollectableCount(fish, lowest) + amount;
+            return FishAction(fish, amount, $"{amount:N0} × {ItemDisplayNames.Resolve(fish)}", () => CollectableCount(fish, lowest) >= target, lowest,
+                () => GetOnCharacterItemCount(component.Item) + HeldValue(component) >= component.Need);
         });
+    }
 
     private StepAction CollectableGatherAction(RelicLine line, string stepName, int slot, uint item) =>
         CollectAction(line, stepName, slot, item, RelicsStrings.RunnerGather, amount =>
@@ -127,14 +151,18 @@ public sealed partial class PluginUI
             return GatherAction([new(item, amount, $"{amount:N0} × {ItemDisplayNames.Resolve(item)}", () => CollectableCount(item, 1) >= target)]);
         });
 
+    private StepAction CollectableCraftAction(RelicLine line, string stepName, int slot, uint item) =>
+        CollectAction(line, stepName, slot, item, RelicsStrings.RunnerCraft, amount =>
+            CraftAllAction(Loc.Format(RelicsStrings.RunnerCraft, $"{amount:N0} × {ItemDisplayNames.Resolve(item)}"), () => [(item, false, (int)amount)]));
+
     private StepAction CollectAction(RelicLine line, string stepName, int slot, uint item, string label, Func<uint, StepAction> collect)
     {
-        var sources = HandInSources(ExchangeSlotFor(line, stepName, slot, out var exchange)!);
-        var (component, source) = ExchangeSourceFor(line, stepName, slot, [item])!.Value;
+        var sources = HandInSources(ExchangeSlotFor(line, stepName, slot, out _)!);
+        var component = ExchangeSourceFor(line, stepName, slot, [item])!.Value.Component;
         var handIns = 0;
         uint Left() => StepItemRemaining(line, stepName, slot, item);
         uint Held() => (uint)sources.Sum(entry => entry.Valid());
-        int Progress() => (int)(GetOnCharacterItemCount(component.Item) + HeldValue(source)) + handIns;
+        int Progress() => (int)(GetOnCharacterItemCount(component.Item) + HeldValue(component)) + handIns;
         return RunAction(
             Loc.Format(label, $"{Left():N0} × {ItemDisplayNames.Resolve(item)}"),
             () => new ProgressLoop(() => Environment.TickCount64, () => Left() == 0, Progress, PlanRound),
@@ -153,11 +181,23 @@ public sealed partial class PluginUI
             if (step == FishStep.HandIn)
             {
                 handIns++;
-                return ([HandInAction(exchange.Npc, exchange.Territory, exchange.Shop, slot, sources, () => Held() == 0)], []);
+                return ([HandInHeldAction(line, stepName, slot)], []);
             }
 
             return ([NeedsBagSpace(collect(amount))], []);
         }
+    }
+
+    private StepAction HandInHeldAction(RelicLine line, string stepName, int slot)
+    {
+        var sources = HandInSources(ExchangeSlotFor(line, stepName, slot, out var exchange)!);
+        return HandInAction(exchange.Npc, exchange.Territory, exchange.Shop, slot, sources, () => sources.All(entry => entry.Valid() == 0));
+    }
+
+    private static GatherTarget ComponentTarget(ExchangeComponent component)
+    {
+        var left = component.Need - (int)GetOnCharacterItemCount(component.Item);
+        return new(component.Item, (uint)left, $"{left:N0} × {ItemDisplayNames.Resolve(component.Item)}", () => GetOnCharacterItemCount(component.Item) >= component.Need);
     }
 
     private static bool GathersWithPreviousTool(RelicLine line, string stepName) =>

@@ -311,13 +311,13 @@ public sealed partial class PluginUI
                     .Select(row => (row.ItemId, row.Hq, (int)row.Short))];
                 if (wanted.Length > 0)
                 {
-                    DrawRunButton(MaterialsStrings.CraftAll, $"{scope}: {title}", () => [CraftAllAction(MaterialsStrings.CraftAll, wanted)]);
+                    DrawRunButton(MaterialsStrings.CraftAll, $"{scope}: {title}", () => [CraftAllAction(MaterialsStrings.CraftAll, () => wanted)]);
                     DrawMissingForCraft([.. wanted.Select(item => (item.Item, item.Short))]);
                 }
 
                 break;
             case MaterialGroup.Gather:
-                var missing = rows.Where(row => row.Resolved && row.Short > 0 && row.ItemId != 0 && (ExchangeStage(line, row) is not { } stage || CanFishFor(line, stage))).ToArray();
+                var missing = rows.Where(row => row.Resolved && row.Short > 0 && row.ItemId != 0 && (ExchangeStage(line, row) is not { } stage || CanCollectFor(line, row, stage))).ToArray();
                 if (missing.Any(row => row.Obtain == "gather") && !GatherChillIpc.IsReady)
                 {
                     DrawSetUpButton("Gather & Chill");
@@ -328,15 +328,11 @@ public sealed partial class PluginUI
                     DrawSetUpButton("WahTools");
                 }
 
-                var runnable = missing.Where(row => row.Obtain == "fish" ? WahToolsIpc.IsReady && WahToolsIpc.CanCatch(row.ItemId) : GatherChillIpc.IsReady && GatherChillIpc.CanGather(row.ItemId)).ToArray();
+                var runnable = missing.Where(row => row.Obtain == "fish" ? WahToolsIpc.IsReady && WahToolsIpc.CanCatch(row.ItemId) : GatherChillIpc.IsReady && (GatherChillIpc.CanGather(row.ItemId)
+                    || (ExchangeStage(line, row) is var (step, slot, _) && ReducedComponent(line, step, slot, row.ItemId) is not null))).ToArray();
                 if (runnable.Length > 0)
                 {
-                    DrawRunButton(MaterialsStrings.GatherAll, $"{scope}: {title}", () =>
-                    [
-                        .. GatherActions([.. runnable.Where(row => row.Obtain != "fish").Select(row => new GatherTarget(row.ItemId, row.Short, ShortText(row), HaveAll([row])))]),
-                        .. runnable.Where(row => row.Obtain == "fish").Select(row => ExchangeStage(line, row) is var (step, slot, source)
-                            ? CollectableFishAction(line, step, slot, row.ItemId, source.MinCollectability) : FishAction(row.ItemId, row.Short, ShortText(row), HaveAll([row]))),
-                    ]);
+                    DrawRunButton(MaterialsStrings.GatherAll, $"{scope}: {title}", () => GatherAllActions(line, runnable));
                 }
 
                 break;
@@ -456,11 +452,6 @@ public sealed partial class PluginUI
 
     private (string Step, int Slot, ComponentSource Source)? ExchangeStage(RelicLine line, ShoppingMaterialRow row)
     {
-        if (row.Obtain != "fish")
-        {
-            return null;
-        }
-
         foreach (var step in row.ForSteps)
         {
             for (var slot = 0; slot < line.JobList.Count; slot++)
@@ -475,8 +466,61 @@ public sealed partial class PluginUI
         return null;
     }
 
-    private static bool CanFishFor(RelicLine line, (string Step, int Slot, ComponentSource Source) stage) =>
-        MissingForTalk() is null && !GathersWithPreviousTool(line, stage.Step) && (stage.Source.RequiredQuest == 0 || IsQuestDone(stage.Source.RequiredQuest));
+    private bool CanCollectFor(RelicLine line, ShoppingMaterialRow row, (string Step, int Slot, ComponentSource Source) stage)
+    {
+        var canHandIn = MissingForTalk() is null && (stage.Source.RequiredQuest == 0 || IsQuestDone(stage.Source.RequiredQuest));
+        if (row.Obtain == "fish")
+        {
+            return canHandIn && !GathersWithPreviousTool(line, stage.Step);
+        }
+
+        // Gather & Chill puts the tool on itself, but fails the run when it isn't there.
+        return (!GathersWithPreviousTool(line, stage.Step) || GetOnCharacterItemCount(line.RelicId(stage.Slot, line.Steps.IndexOf(stage.Step) - 1)) > 0)
+            && (canHandIn || ReducedComponent(line, stage.Step, stage.Slot, row.ItemId) is not null);
+    }
+
+    private List<StepAction> GatherAllActions(RelicLine line, IReadOnlyList<ShoppingMaterialRow> rows)
+    {
+        List<GatherTarget> listed = [];
+        List<StepAction> trips = [];
+        foreach (var group in rows.GroupBy(row => ExchangeStage(line, row) is var (step, slot, _) ? (step, slot) : ((string Step, int Slot)?)null))
+        {
+            foreach (var row in group)
+            {
+                if (group.Key is not var (step, slot))
+                {
+                    if (row.Obtain == "fish")
+                    {
+                        trips.Add(FishAction(row.ItemId, row.Short, ShortText(row), HaveAll([row])));
+                    }
+                    else
+                    {
+                        listed.Add(new(row.ItemId, row.Short, ShortText(row), HaveAll([row])));
+                    }
+                }
+                else if (row.Obtain == "fish")
+                {
+                    trips.Add(CollectableFishAction(line, step, slot, row.ItemId));
+                }
+                else if (ReducedComponent(line, step, slot, row.ItemId) is { } component)
+                {
+                    listed.Add(ComponentTarget(component));
+                }
+                else
+                {
+                    trips.Add(CollectableGatherAction(line, step, slot, row.ItemId));
+                }
+            }
+
+            // What the last trip leaves in the bags would take the room of the next stage's collectables.
+            if (group.Key is var (heldStep, heldSlot))
+            {
+                trips.Add(HandInHeldAction(line, heldStep, heldSlot));
+            }
+        }
+
+        return [.. GatherActions(listed), .. trips];
+    }
 
     private int LineShortCount(RelicLine line, Func<uint, uint> ownedLookup)
     {

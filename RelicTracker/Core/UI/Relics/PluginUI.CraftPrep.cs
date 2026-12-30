@@ -67,7 +67,7 @@ public sealed partial class PluginUI
                 : (int)MogVaultIpc.Locations(CharacterScope.CurrentContentId, [itemId]).Where(IsTakeable).Sum(entry => entry.Quantity),
             itemId => KnightshopperIpc.IsReady && SoldForGil(itemId),
             itemId => GatherChillIpc.IsReady && GatherChillIpc.CanGather(itemId),
-            itemId => WahToolsIpc.IsReady && Fish.Value.Contains(itemId),
+            itemId => WahToolsIpc.IsReady && Fish.Value.Contains(itemId) && WahToolsIpc.CanCatch(itemId),
             CanDesynthesizeFor)).Materials;
     }
 
@@ -80,9 +80,20 @@ public sealed partial class PluginUI
 
     private static string MaterialText(CraftPlan.Material material) => $"{material.Amount:N0} × {ItemDisplayNames.Resolve(material.ItemId)}";
 
-    private IEnumerable<(uint ItemId, int Missing)> CraftTargets(RelicLine line, string stepName, int slot) =>
+    private IEnumerable<(uint ItemId, bool Hq, int Missing)> CraftItems(RelicLine line, string stepName, int slot) =>
         GetStepItems(line, stepName, slot).Where(item => item.Obtain == "craft" && item.Depth == 0 && item.ItemId != 0)
-            .Select(item => (item.ItemId, (int)Math.Max(item.Need, item.Owned) - (int)item.Owned));
+            .Select(item => (item.ItemId, item.Hq, (int)Math.Max(item.Need, item.Owned) - (int)item.Owned));
+
+    private IEnumerable<(uint ItemId, int Missing)> CraftTargets(RelicLine line, string stepName, int slot) =>
+        CraftItems(line, stepName, slot).Select(item => (item.ItemId, item.Missing));
+
+    private static bool CraftsOneByOne(string stepName) => stepName == "Zodiac";
+
+    private StepAction CraftOneByOneAction(string label, RelicLine line, string stepName, int slot) => CraftAllAction(label, () =>
+    {
+        InvalidateOwnedCountCache();
+        return [.. CraftItems(line, stepName, slot)];
+    });
 
     private static StepAction ArtisanListAction(string label, string step, int craftSlot)
     {
