@@ -11,8 +11,8 @@ public class StandingSpotTests
 
     private static Vector3? Flat(Vector3 point) => point with { Y = 10 };
 
-    private static Vector3[] Around(int seed, Vector3[]? others = null, Func<Vector3, Vector3?>? floor = null, Func<Vector3, bool>? sees = null, Func<Vector3, bool>? isLevel = null) =>
-        StandingSpot.Around(Npc, Player, others ?? [], floor ?? Flat, sees ?? (_ => true), isLevel ?? (_ => true), random: new Random(seed));
+    private static Vector3[] Around(int seed, Vector3[]? others = null, Func<Vector3, Vector3?>? floor = null, Func<Vector3, bool>? sees = null, Func<Vector3, bool>? canLand = null) =>
+        StandingSpot.Around(Npc, Player, others ?? [], floor ?? Flat, sees ?? (_ => true), canLand ?? (_ => true), random: new Random(seed));
 
     [Fact]
     public void SpotsDifferAndAreInTalkingRangeOnTheSideYouComeFrom()
@@ -43,12 +43,23 @@ public class StandingSpotTests
     }
 
     [Fact]
-    public void LevelGroundComesBeforeRoom()
+    public void LandableGroundComesBeforeRoom()
     {
-        var spots = Around(1, [Npc + new Vector3(2, 0, 0)], isLevel: spot => spot.X > Npc.X);
-        var level = spots.Count(spot => spot.X > Npc.X);
-        Assert.InRange(level, 1, spots.Length - 1);
-        Assert.All(spots.Take(level), spot => Assert.True(spot.X > Npc.X));
+        var spots = Around(1, [Npc + new Vector3(2, 0, 0)], canLand: spot => spot.X > Npc.X);
+        var landable = spots.Count(spot => spot.X > Npc.X);
+        Assert.InRange(landable, 1, spots.Length - 1);
+        Assert.All(spots.Take(landable), spot => Assert.True(spot.X > Npc.X));
+    }
+
+    [Theory]
+    [InlineData(20f, 0.45f)]
+    [InlineData(0.2f, 0.2f)]
+    [InlineData(0f, 0f)]
+    public void TheLandingIsShortOfTheSpotButNotPastThePlayer(float away, float expected)
+    {
+        var at = StandingSpot.LandsAt(Npc, Npc + new Vector3(0, 7, away));
+        Assert.Equal(Npc.Z + expected, at.Z, 0.001f);
+        Assert.Equal(Npc.Y, at.Y);
     }
 
     [Fact]

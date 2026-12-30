@@ -22,7 +22,7 @@ internal static class NpcTrip
         return MappingTheRealmIpc.TryTravelToNpc(territory, dataId, seen?.Position,
             () => find() is { } npc && Svc.Objects.LocalPlayer is { } player
                 ? StandingSpot.Around(npc.Position, player.Position, StandingSpot.Others(Svc.Objects, player.Position), MappingTheRealmIpc.Floor,
-                    spot => StandingSpot.Sees(spot, npc.Position), StandingSpot.IsLevel)
+                    spot => StandingSpot.Sees(spot, npc.Position), spot => StandingSpot.CanLand(spot, player.Position))
                 : [],
             out var error) ? null : error;
     }
