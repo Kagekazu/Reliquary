@@ -220,6 +220,10 @@ public class HelperConnectionTests
         Assert.True(MappingTheRealmIpc.TryTravelToArea(1, Vector3.Zero, 3, out _, land: true));
         Assert.True(MappingTheRealmIpc.TryTravelToArea(1, Vector3.Zero, 3, out _));
         Assert.Equal([(true, null), (null, true), (null, null)], options.Select(option => (option?.StayInZone, option?.LandAndDismount)));
+        Assert.Equal([(false, false, false), (true, true, true), (true, true, true)], options.Select(option => (option?.UseMount, option?.UseFlight, option?.UseAetherytes)));
+        Assert.Equal([(false, false, false), (true, true, true), (true, true, true)], options.Select(option => (option?.UseAethernet, option?.UseWarps, option?.UseChocoboPorter)));
+        Assert.All(options, option => Assert.Equal((true, 0u, 30u), (option?.UseSprint, option?.MinMountDistance, option?.MinRunDistance)));
+        Assert.All(options, option => Assert.Equal((true, 1u, 0), (option?.UseMountRoulette, option?.MountId, option?.MinimumGilReserve)));
 
         Assert.True(MappingTheRealmIpc.TryApproach(5, 3, 12, out _));
         Assert.Equal([(5ul, 3f, 12f, true)], approaches);
