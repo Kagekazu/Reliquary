@@ -20,8 +20,9 @@ You always see what's left for you first, and **Stop** works at any time.
    https://puni.sh/api/repository/kage
    ```
 
-2. Install **Reliquary** and **MogVault** (it counts everything you own) from `/xlplugins`.
-3. Type `/reliquary` (`/relic`, `/rtracker` and `/relictracker` work too), pick a relic and a job, and press **Do this step**.
+2. Install **Reliquary** from `/xlplugins` and type `/reliquary` (`/relic`, `/rtracker` and `/relictracker` work too).
+3. Open Setup (the gear) and press **Install** next to **MogVault** under **Helpers**. It counts everything you own.
+4. Pick a relic and a job, and press **Do this step**.
 
 **Coming from RelicTracker?** Same plugin, new name. Your progress is kept.
 
@@ -99,13 +100,13 @@ It tracks ultimate weapons too, and comes in English, German, French, Japanese, 
 <details>
 <summary><b>Helper plugins</b></summary>
 
-You don't need these just to track your progress. Setup (the gear) lists them under **Helpers**, with what each one does and which relics use it. Keep them up to date.
+You don't need these just to track your progress. Setup (the gear) lists them under **Helpers**, with what each one does and which relics use it. **Install** adds the plugin's repository to Dalamud and installs it for you. Keep them up to date.
 
 | Plugin | What it does for you |
 |---|---|
 | Knightshopper | Buys materials at the nearest vendor, or saves them as a shopping list |
 | Artisan | Crafts turn-ins and components |
-| Gather & Chill | Gathers materials (not released yet) |
+| Gather & Chill | Gathers materials |
 | WahTools | Catches fish, collectables too, and hunts the monsters in Animus books |
 | Questionable | Does the relic quests, their duties and the quests before them |
 | MappingTheRealm | Travels to NPCs, zones, FATEs, retainer bells and other worlds |

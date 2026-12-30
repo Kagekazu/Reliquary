@@ -155,6 +155,23 @@ public class HelperConnectionTests
     }
 
     [Fact]
+    public async Task AFailedInstallIsReportedAndFreesTheButton()
+    {
+        await HelperInstaller.Install("AutoDuty");
+        Assert.Null(HelperInstaller.Installing);
+        Assert.Equal("AutoDuty", HelperInstaller.Failed);
+    }
+
+    [Fact]
+    public void OnlyBossModIsBlockedByReborn()
+    {
+        Assert.False(HelperInstaller.IsBlocked("Boss Mod"));
+        Load("BossModReborn");
+        Assert.True(HelperInstaller.IsBlocked("Boss Mod"));
+        Assert.False(HelperInstaller.IsBlocked("AutoDuty"));
+    }
+
+    [Fact]
     public void TheOldMappingTheRealmIsTooOldDespiteItsHigherVersion()
     {
         Offer("MappingTheRealm.ApiVersion", () => 10);
