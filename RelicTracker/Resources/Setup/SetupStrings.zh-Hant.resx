@@ -99,6 +99,25 @@
   <data name="EnablePluginInXlplugins" xml:space="preserve">
     <value>請在 /xlplugins 啟用 {0}。</value>
   </data>
+  <data name="Install" xml:space="preserve">
+    <value>安裝</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>啟用</value>
+  </data>
+  <data name="Installing" xml:space="preserve">
+    <value>正在安裝</value>
+  </data>
+  <data name="InstallHelperHelp" xml:space="preserve">
+    <value>將此儲存庫加入 Dalamud 並安裝插件：
+{0}</value>
+  </data>
+  <data name="TurnOffFirst" xml:space="preserve">
+    <value>請先停用 {0}。</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>安裝失敗</value>
+  </data>
   <data name="NotReady" xml:space="preserve">
     <value>尚未就緒</value>
   </data>

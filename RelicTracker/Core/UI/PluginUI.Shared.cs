@@ -29,7 +29,6 @@ public sealed partial class PluginUI
         if (!MogVaultIpc.IsInstalled)
         {
             ImGui.TextWrapped(SharedStrings.MaterialsPageUsesMogVault);
-            ImGui.TextColored(WarningColor, SharedStrings.InstallMogVaultFromXlplugins);
         }
         else if (!MogVaultIpc.IsEnabled)
         {
@@ -42,6 +41,7 @@ public sealed partial class PluginUI
             ImGui.TextColored(WarningColor, SharedStrings.WaitForMogVaultLoading);
         }
 
+        DrawHelperRow(GetHelpers().First(helper => helper.Name == "MogVault"));
         ImGui.Spacing();
         ImGui.TextColored(MutedColor, SharedStrings.MaterialsListAppearsWhenMogVaultReady);
     }

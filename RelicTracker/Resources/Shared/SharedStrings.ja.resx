@@ -74,9 +74,6 @@
   <data name="MaterialsPageUsesMogVault" xml:space="preserve">
     <value>素材ページでは、MogVaultを使って所持品全体のアイテム数を数えます。</value>
   </data>
-  <data name="InstallMogVaultFromXlplugins" xml:space="preserve">
-    <value>/xlpluginsからMogVaultをインストールしてください。</value>
-  </data>
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVaultはインストールされていますが、無効になっています。</value>
   </data>

@@ -129,6 +129,25 @@ Maintenez Ctrl et cliquez pour les supprimer pour ce personnage. Les objets que 
   <data name="EnablePluginInXlplugins" xml:space="preserve">
     <value>Activez {0} dans /xlplugins.</value>
   </data>
+  <data name="Install" xml:space="preserve">
+    <value>Installer</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="Installing" xml:space="preserve">
+    <value>Installation en cours</value>
+  </data>
+  <data name="InstallHelperHelp" xml:space="preserve">
+    <value>Ajoute ce dépôt à Dalamud et installe le plugin :
+{0}</value>
+  </data>
+  <data name="TurnOffFirst" xml:space="preserve">
+    <value>Désactivez d'abord {0}.</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Échec de l'installation</value>
+  </data>
   <data name="NotReady" xml:space="preserve">
     <value>Pas prêt</value>
   </data>

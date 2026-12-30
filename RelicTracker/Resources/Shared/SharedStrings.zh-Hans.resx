@@ -74,9 +74,6 @@
   <data name="MaterialsPageUsesMogVault" xml:space="preserve">
     <value>材料页面使用 MogVault 统计你背包中的物品。</value>
   </data>
-  <data name="InstallMogVaultFromXlplugins" xml:space="preserve">
-    <value>从 /xlplugins 安装 MogVault。</value>
-  </data>
   <data name="MogVaultInstalledButDisabled" xml:space="preserve">
     <value>MogVault 已安装，但已禁用。</value>
   </data>
