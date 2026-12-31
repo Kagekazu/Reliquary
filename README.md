@@ -62,6 +62,8 @@ Along the way, Reliquary also:
 - looks for every open FATE of an Animus book before each of its dungeons and leves
 - looks for FATEs on other worlds when none is up on yours, for drops such as Atma and for the last FATEs of an Animus book, if you turn that on
 
+Questionable has a **Continue with Reliquary** button on relic quests that need something Reliquary can get. Reliquary then does that stage, quests included.
+
 The relic page follows the job you're on, and the **Overview** tab shows every stage of every weapon and tool on all your jobs.
 
 The **Materials** tab adds up what all your jobs still need:

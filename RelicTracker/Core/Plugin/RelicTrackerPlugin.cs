@@ -62,6 +62,7 @@ public sealed class RelicTrackerPlugin(IDalamudPluginInterface pluginInterface) 
         pluginUi = new(Configuration, relicData, relicCatalog, ffxivCollect);
         windowSystem.AddWindow(pluginUi);
         windowSystem.AddWindow(pluginUi.RunnerWindow);
+        _ = new ReliquaryIpc(pluginUi);
         contextMenu = new RelicContextMenu(pluginUi, new RelicItemNavigationIndex(relicData, relicCatalog));
 
         Svc.ClientState.Login += pluginUi.OnCharacterChanged;
