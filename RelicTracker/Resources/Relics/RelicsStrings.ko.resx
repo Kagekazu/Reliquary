@@ -816,12 +816,6 @@
   <data name="DesynthFailed" xml:space="preserve">
     <value>게임이 아이템을 분해하지 않았습니다. 직접 하나 분해한 뒤 다시 시도하세요.</value>
   </data>
-  <data name="MeldFailed" xml:space="preserve">
-    <value>마테리아를 장착하지 못했습니다. 직접 장착한 뒤 다시 시도하세요.</value>
-  </data>
-  <data name="MeldNotCertain" xml:space="preserve">
-    <value>이 장착은 성공이 확실하지 않아 진행하지 않았습니다.</value>
-  </data>
   <data name="CraftStillNeeds" xml:space="preserve">
     <value>구할 수 있는 것은 모두 구했습니다. 시장 게시판 등에서 아직 필요한 것: {0}.</value>
   </data>

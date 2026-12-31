@@ -813,12 +813,6 @@ Braucht eine Stufe etwas, das nur du erledigen kannst, bereitet es die späteren
   <data name="DesynthFailed" xml:space="preserve">
     <value>Das Spiel hat den Gegenstand nicht verwertet. Verwerte einen von Hand und versuche es dann noch einmal.</value>
   </data>
-  <data name="MeldFailed" xml:space="preserve">
-    <value>Die Materia konnte nicht eingesetzt werden. Setze sie selbst ein und versuche es dann noch einmal.</value>
-  </data>
-  <data name="MeldNotCertain" xml:space="preserve">
-    <value>Dieses Einsetzen gelingt nicht sicher, deshalb wurde es nicht ausgeführt.</value>
-  </data>
   <data name="CraftStillNeeds" xml:space="preserve">
     <value>Alles Mögliche ist besorgt. Es fehlt noch, zum Beispiel vom Marktbrett: {0}.</value>
   </data>

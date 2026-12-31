@@ -753,18 +753,6 @@ namespace RelicTracker.Resources.Relics {
             }
         }
 
-        internal static string MeldFailed {
-            get {
-                return ResourceManager.GetString("MeldFailed", resourceCulture);
-            }
-        }
-
-        internal static string MeldNotCertain {
-            get {
-                return ResourceManager.GetString("MeldNotCertain", resourceCulture);
-            }
-        }
-
         internal static string Missing {
             get {
                 return ResourceManager.GetString("Missing", resourceCulture);

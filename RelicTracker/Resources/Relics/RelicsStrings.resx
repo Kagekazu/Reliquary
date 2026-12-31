@@ -812,12 +812,6 @@ If a stage needs something only you can do, it prepares the later stages (their 
   <data name="DesynthFailed" xml:space="preserve">
     <value>The game didn't desynthesize the item. Try one by hand, then try again.</value>
   </data>
-  <data name="MeldFailed" xml:space="preserve">
-    <value>The materia couldn't be melded. Meld it yourself, then try again.</value>
-  </data>
-  <data name="MeldNotCertain" xml:space="preserve">
-    <value>This meld isn't certain to succeed, so it was left alone.</value>
-  </data>
   <data name="CraftStillNeeds" xml:space="preserve">
     <value>Got what's possible. Still needed, for example from the market board: {0}.</value>
   </data>
