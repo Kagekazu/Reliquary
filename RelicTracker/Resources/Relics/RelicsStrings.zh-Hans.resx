@@ -813,12 +813,6 @@
   <data name="DesynthFailed" xml:space="preserve">
     <value>游戏没有分解该物品。请先手动分解一个，再重试。</value>
   </data>
-  <data name="MeldFailed" xml:space="preserve">
-    <value>无法镶嵌魔晶石。请自行镶嵌后再重试。</value>
-  </data>
-  <data name="MeldNotCertain" xml:space="preserve">
-    <value>此次镶嵌不保证成功，因此没有执行。</value>
-  </data>
   <data name="CraftStillNeeds" xml:space="preserve">
     <value>能获取的都已获取。仍需要（例如从市场布告板购买）：{0}。</value>
   </data>

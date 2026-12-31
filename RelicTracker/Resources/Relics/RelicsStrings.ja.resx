@@ -816,12 +816,6 @@
   <data name="DesynthFailed" xml:space="preserve">
     <value>アイテムを分解できませんでした。一度手動で分解してから、もう一度試してください。</value>
   </data>
-  <data name="MeldFailed" xml:space="preserve">
-    <value>マテリアを装着できませんでした。自分で装着してから、もう一度試してください。</value>
-  </data>
-  <data name="MeldNotCertain" xml:space="preserve">
-    <value>この装着は確実に成功しないため、実行しませんでした。</value>
-  </data>
   <data name="CraftStillNeeds" xml:space="preserve">
     <value>入手できるものはすべてそろえました。マーケットボードなどでまだ必要なもの：{0}。</value>
   </data>

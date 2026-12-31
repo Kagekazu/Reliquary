@@ -26,6 +26,10 @@ internal static class QuestionableIpc
 
     public static bool IsReady => IpcGate.HasFunction("Questionable.HasQuestPath");
 
+    public static readonly Version MeldVersion = new(16, 1, 0, 11);
+
+    public static bool CanMeld => Svc.PluginInterface.InstalledPlugins.Any(plugin => plugin.InternalName == InternalName && plugin.IsLoaded && plugin.Version >= MeldVersion);
+
     public static bool HasPath(uint questId) => HasQuestPath(questId.ToString());
 
     public static bool CanStart(uint questId) => IsQuestAccepted(questId.ToString()) || IsReadyToAcceptQuest(questId.ToString()) || CanRedoQuest(questId.ToString());

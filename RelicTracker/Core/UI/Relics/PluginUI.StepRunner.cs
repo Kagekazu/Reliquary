@@ -490,17 +490,11 @@ public sealed partial class PluginUI
         List<StepAction> restock = [];
         AddRestock(() => PlanRestock(Wanted(line, stepName, slot, GetStepItems(line, stepName, slot))), restock, manual);
 
-        List<StepAction> melds = [];
-        if (ZodiacMelding(line, stepName, slot) is var (weapon, materia))
+        // Questionable melds it during the quest.
+        if (ZodiacMelding(line, stepName, slot) is var (weapon, materia) && !(CanMeld(weapon) && QuestionableIpc.CanMeld))
         {
-            if (!CanMeld(weapon))
-            {
-                manual.Add(Loc.Format(RelicsStrings.RunnerMeldMateria, $"{materia.Need:N0} × {materia.Name}", ItemDisplayNames.Resolve(weapon)));
-            }
-            else if (manual.Count == 0)
-            {
-                melds.Add(MeldAction(weapon, materia.ItemId, (int)materia.Need));
-            }
+            var task = Loc.Format(RelicsStrings.RunnerMeldMateria, $"{materia.Need:N0} × {materia.Name}", ItemDisplayNames.Resolve(weapon));
+            manual.Add(CanMeld(weapon) ? NeedsPlugin(task, $"Questionable {QuestionableIpc.MeldVersion}") : task);
         }
 
         var trade = catalog.TradeFor(line.CollectType, stepName);
@@ -563,7 +557,7 @@ public sealed partial class PluginUI
             jobBack.Add(SwitchJobAction(line.JobList[slot], set));
         }
 
-        return ([.. fetchOld, .. unlock, .. buys, .. tool, .. GatherActions(gathers), .. fish, .. farms, .. restock, .. crafts, .. melds, .. jobBack, .. handIns, .. turnIn], manual);
+        return ([.. fetchOld, .. unlock, .. buys, .. tool, .. GatherActions(gathers), .. fish, .. farms, .. restock, .. crafts, .. jobBack, .. handIns, .. turnIn], manual);
     }
 
     // The weapon is worn to accept these quests and for the duties; it only comes off for the hand-in (sequence 255).
