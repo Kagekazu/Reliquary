@@ -52,7 +52,7 @@ internal static class QuestionableIpc
 
     public static bool Completed(uint questId) => _completed == questId.ToString();
 
-    [EzIPCEvent] private static void QuestCompleted(string questId) => _completed = questId;
+    [EzIPCEvent] internal static void QuestCompleted(string questId) => _completed = questId;
 
     public static string? StopReason() =>
         GetStopKind() != "Finished" && GetStopReason() is { } reason && !string.IsNullOrWhiteSpace(reason) ? reason : null;

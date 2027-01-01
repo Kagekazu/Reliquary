@@ -60,7 +60,7 @@ internal static class WahToolsIpc
 
     public static bool Caught() => _caught;
 
-    [EzIPCEvent("Feesh.CatchDone")] private static void CatchDone(uint fishId, bool done) => _caught = done && fishId == _fish;
+    [EzIPCEvent("Feesh.CatchDone")] internal static void CatchDone(uint fishId, bool done) => _caught = done && fishId == _fish;
 
     public static HunterSettings? Hunter()
     {
