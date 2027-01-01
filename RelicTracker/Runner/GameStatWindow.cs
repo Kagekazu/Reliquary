@@ -25,7 +25,6 @@ public static unsafe class GameStatWindow
 
     public static bool HasChoice(uint weapon) => Options(weapon).Count > 0;
 
-    // False when no window for a new weapon is open, or when it shows something that isn't ours to answer.
     public static bool Handle(IReadOnlyList<uint> stats, Func<uint, string, bool> isQuestion)
     {
         foreach (var (agentId, name, question) in Windows)

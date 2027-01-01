@@ -44,7 +44,7 @@ internal static class DataText
             }
             catch (Exception ex)
             {
-                Svc.Log.Error(ex, "[RelicTracker] Failed to read {Path}", path);
+                Svc.Log.Error(ex, "Failed to read {Path}", path);
             }
         }
 

@@ -1,5 +1,13 @@
 namespace RelicTracker.Runner;
 
+public interface IRun
+{
+    bool Finished { get; }
+    void Start();
+    void Update();
+    void Abort();
+}
+
 public abstract class PhasedRun<TPhase, TFailure>(Func<long> clockMs, long retryMs, TPhase done) : IRun
     where TPhase : struct, Enum
     where TFailure : struct, Enum

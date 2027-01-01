@@ -18,7 +18,7 @@ public static class ArmorShopResolver
         }
         catch (Exception ex)
         {
-            Svc.Log.Warning(ex, "[RelicTracker] Could not read armor prices from SpecialShop.");
+            Svc.Log.Warning(ex, "Could not read armor prices from SpecialShop.");
         }
     }
 

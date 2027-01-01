@@ -1,4 +1,3 @@
-using RelicTracker.Framework;
 using RelicTracker.Resources;
 using RelicTracker.Runner;
 

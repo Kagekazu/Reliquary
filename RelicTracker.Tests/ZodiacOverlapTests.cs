@@ -41,7 +41,7 @@ public class ZodiacOverlapTests
         Assert.Equal((357u, (byte)4), Stop(21, 3));
         Assert.Equal((359u, (byte)3), Stop(18, 1, 10));
         Assert.Null(Stop(18, 1));
-        Assert.Null(Stop(13, ZodiacOverlap.HandedIn));
+        Assert.Null(Stop(13, byte.MaxValue));
         Assert.Null(Stop(1, 0));
     }
 
@@ -58,7 +58,7 @@ public class ZodiacOverlapTests
         Assert.Equal(0u, ZodiacOverlap.Delivered(9539, _ => 1));
         Assert.Equal(2u, ZodiacOverlap.Delivered(9539, _ => 2));
         Assert.Equal(1u, ZodiacOverlap.Delivered(9542, quest => (byte)(quest == 358 ? 4 : 0)));
-        Assert.Equal(0u, ZodiacOverlap.Delivered(9543, _ => ZodiacOverlap.HandedIn));
+        Assert.Equal(0u, ZodiacOverlap.Delivered(9543, _ => byte.MaxValue));
     }
 
     private static readonly uint[][] SwordNotes = [[1, 2], [4, 5], [7, 8], [9]];

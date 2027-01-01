@@ -1,11 +1,9 @@
 using Dalamud.Interface;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Genesis;
 using RelicTracker.IPC;
 using RelicTracker.Resources;
 using RelicTracker.Resources.Overview;
-using RelicTracker.Resources.Setup;
 using RelicTracker.Resources.Shared;
 using System.Numerics;
 using static ECommons.GenericHelpers;

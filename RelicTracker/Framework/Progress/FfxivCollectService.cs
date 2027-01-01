@@ -102,7 +102,7 @@ internal static class FfxivCollectClient
         }
         catch (JsonException ex)
         {
-            Svc.Log.Warning(ex, "[RelicTracker] FFXIV Collect relic list did not parse.");
+            Svc.Log.Warning(ex, "FFXIV Collect relic list did not parse.");
             throw new FfxivCollectException(IntegrationsStrings.FfxivCollectSentRelicDataRelicTrackerCouldntReadTryRecheckLater);
         }
     }
@@ -199,7 +199,7 @@ public sealed class FfxivCollectService
                 }
 
                 Svc.Log.Information(
-                    "[RelicTracker] FFXIV Collect: {Owned} owned for character {CharacterId}.",
+                    "FFXIV Collect: {Owned} owned for character {CharacterId}.",
                     snapshot.Owned.Count,
                     characterId);
             }
@@ -220,7 +220,7 @@ public sealed class FfxivCollectService
                     };
                 }
 
-                Svc.Log.Warning(ex, "[RelicTracker] FFXIV Collect request failed for character {CharacterId}.", characterId);
+                Svc.Log.Warning(ex, "FFXIV Collect request failed for character {CharacterId}.", characterId);
             }
             finally
             {

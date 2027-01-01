@@ -273,3 +273,17 @@ public sealed class OccultFarm(IOccultWorld world, Func<long> clockMs, uint horn
         Detail = detail;
     }
 }
+
+public sealed class OccultVisits(Func<int> worth)
+{
+    private int? before;
+
+    public void Begin() => before ??= worth();
+
+    public bool EndedWithGain()
+    {
+        var gained = worth() > before;
+        before = null;
+        return gained;
+    }
+}

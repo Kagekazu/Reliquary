@@ -58,7 +58,7 @@ internal static unsafe class WksCosmicTools
 
         if (added > 0)
         {
-            Svc.Log.Information("[RelicTracker] Linked {Count} Cosmic tool stages from WKSCosmoToolClass.", added);
+            Svc.Log.Information("Linked {Count} Cosmic tool stages from WKSCosmoToolClass.", added);
         }
     }
 

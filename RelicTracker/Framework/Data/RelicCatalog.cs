@@ -272,7 +272,7 @@ public sealed class RelicCatalog
                     .Select(line => line.Expansion)
                     .Distinct(StringComparer.Ordinal)
             ];
-            Svc.Log.Information("[RelicTracker] Loaded relic catalog: {LineCount} lines.", Lines.Count);
+            Svc.Log.Information("Loaded relic catalog: {LineCount} lines.", Lines.Count);
         }
 
         stepNotes = BundledData.ReadJson<Dictionary<string, Dictionary<string, string>>>(
@@ -295,7 +295,7 @@ public sealed class RelicCatalog
         ArmorLines = BundledData.ReadJson<List<ArmorLine>>("relic_armor.json") ?? [];
         if (ArmorLines.Count > 0)
         {
-            Svc.Log.Information("[RelicTracker] Loaded {Count} relic armor lines.", ArmorLines.Count);
+            Svc.Log.Information("Loaded {Count} relic armor lines.", ArmorLines.Count);
         }
     }
 
@@ -341,7 +341,7 @@ public sealed class RelicCatalog
         }
         catch (Exception ex)
         {
-            Svc.Log.Warning(ex, "[RelicTracker] Could not link Cosmic tool stages from WKSCosmoToolClass.");
+            Svc.Log.Warning(ex, "Could not link Cosmic tool stages from WKSCosmoToolClass.");
         }
     }
 

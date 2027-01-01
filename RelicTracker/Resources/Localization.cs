@@ -81,3 +81,9 @@ internal static class Localization
         return CultureInfo.GetCultureInfo("en");
     }
 }
+
+public static class Loc
+{
+    public static string Format(string format, params object?[] args) =>
+        string.Format(Localization.Current, format, args);
+}

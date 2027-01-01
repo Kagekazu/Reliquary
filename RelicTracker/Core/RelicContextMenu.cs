@@ -40,7 +40,7 @@ public sealed class RelicItemNavigationIndex
         IndexArmorCurrency(data, catalog);
         IndexArmorPieces(catalog);
         IndexRelics(catalog);
-        Svc.Log.Information("[RelicTracker] Indexed {Count} relic-related item IDs for context menu.", byItemId.Count);
+        Svc.Log.Information("Indexed {Count} relic-related item IDs for context menu.", byItemId.Count);
     }
 
     public bool TryGet(GameInventoryItem item, out RelicItemTarget target)

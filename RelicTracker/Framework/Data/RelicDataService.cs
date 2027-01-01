@@ -136,7 +136,7 @@ public sealed class RelicDataService
         MaterialSources = BundledData.ReadJson<Dictionary<uint, string>>("material_sources.json") ?? [];
         LoadMaterials();
         Svc.Log.Information(
-            "[RelicTracker] Loaded relic materials for {ExpansionCount} expansions.",
+            "Loaded relic materials for {ExpansionCount} expansions.",
             Expansions.Count);
     }
 

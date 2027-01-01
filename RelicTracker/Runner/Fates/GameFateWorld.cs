@@ -1,15 +1,17 @@
-using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
-
-using ECommons;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
+using ECommons;
 using ECommons.GameFunctions;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using RelicTracker.IPC;
+using System.Numerics;
 using FateState = Dalamud.Game.ClientState.Fates.FateState;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 
@@ -148,7 +150,7 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
             return null;
         }
 
-        var window = YesNoWindow.FromNpc();
+        var window = NpcQuestion();
         if (window != null)
         {
             if (Environment.TickCount64 - talkedAt <= AnswerWithinMs)
@@ -228,4 +230,22 @@ public sealed unsafe class GameFateWorld(int escortRule, GearRepair gear) : IFat
     public void StopFighting() => BossModIpc.DeactivatePreset();
 
     public void ClearTarget() => Svc.Targets.Target = null;
+
+    // The game stores who asked after the window has opened, so this finds nothing during PostSetup.
+    private static AtkUnitBase* NpcQuestion()
+    {
+        AtkUnitBase* window;
+        for (var index = 1; (window = RaptureAtkUnitManager.Instance()->GetAddonByName("SelectYesno", index)) != null; index++)
+        {
+            // A party invite is the same window; only what an NPC asks is opened by no agent (IDA 0x1417A63E0).
+            if (GenericHelpers.IsAddonReady(window)
+                && RaptureAtkModule.Instance()->AddonCallbackMapping.TryGetValue(window->Id, out var asker, false)
+                && !AgentModule.Instance()->Agents.Contains(asker.AgentInterface))
+            {
+                return window;
+            }
+        }
+
+        return null;
+    }
 }

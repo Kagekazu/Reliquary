@@ -8,7 +8,6 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 using RelicTracker.IPC;
-using AtkValueType = FFXIVClientStructs.FFXIV.Component.GUI.AtkValueType;
 using Callback = ECommons.Automation.Callback;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 

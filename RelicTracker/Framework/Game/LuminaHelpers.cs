@@ -2,6 +2,7 @@ using ECommons.ExcelServices;
 using Dalamud.Game;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
+using Lumina.Text.ReadOnly;
 
 namespace RelicTracker.Framework;
 
@@ -15,7 +16,7 @@ internal static class GameSheets
         }
         catch (Exception ex)
         {
-            Svc.Log.Warning(ex, "[RelicTracker] English {Sheet} sheet unavailable; falling back to client language.", typeof(T).Name);
+            Svc.Log.Warning(ex, "English {Sheet} sheet unavailable; falling back to client language.", typeof(T).Name);
             return Svc.Data.GetExcelSheet<T>();
         }
     }
@@ -64,7 +65,7 @@ internal static class BundledData
         var path = Path.Combine(DirectoryPath, fileName);
         if (!File.Exists(path))
         {
-            Svc.Log.Warning("[RelicTracker] Missing data file: {Path}", path);
+            Svc.Log.Warning("Missing data file: {Path}", path);
             return default;
         }
 
@@ -74,7 +75,7 @@ internal static class BundledData
         }
         catch (Exception ex)
         {
-            Svc.Log.Error(ex, "[RelicTracker] Failed to read {Path}", path);
+            Svc.Log.Error(ex, "Failed to read {Path}", path);
             return default;
         }
     }
@@ -88,4 +89,21 @@ internal static class PlayerJob
         Svc.Data.GetExcelSheet<Item>().GetRowOrDefault(itemId)?.ClassJobCategory.ValueNullable is { } category
             ? [.. Enum.GetValues<Job>().Where(job => job != Job.ADV && category.IsJobInCategory(job))]
             : [];
+}
+
+// From Questionable's Data/QuestDialogueText.cs.
+[Sheet("QuestDialogueText")]
+public readonly struct ScriptText(ExcelPage page, uint offset, uint row) : IExcelRow<ScriptText>
+{
+    public uint RowId => row;
+
+    public ReadOnlySeString Key => page.ReadString(offset, offset);
+
+    public ReadOnlySeString Value => page.ReadString(offset + 4, offset);
+
+    ExcelPage IExcelRow<ScriptText>.ExcelPage => page;
+
+    uint IExcelRow<ScriptText>.RowOffset => offset;
+
+    static ScriptText IExcelRow<ScriptText>.Create(ExcelPage page, uint offset, uint row) => new(page, offset, row);
 }

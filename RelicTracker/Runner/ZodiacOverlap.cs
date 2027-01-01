@@ -4,7 +4,6 @@ public static class ZodiacOverlap
 {
     public sealed record Quest(uint Id, uint Reward, uint[] FirstItems, (byte Sequence, uint[] Dungeons)[] Stops);
 
-    public const byte HandedIn = byte.MaxValue;
     private const uint BombardCore = 9539, SpringWater = 9540, LakeCrystal = 9538, AllaganResin = 9542, BrassKettle = 9544;
     private const uint PerfectMortar = 9512, PerfectPestle = 9513, PerfectVellum = 9514, PerfectPounce = 9515;
     private const uint Flesh = 357, Labor = 358, Method = 359, Mother = 360;

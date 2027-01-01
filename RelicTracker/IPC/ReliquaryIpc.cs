@@ -13,7 +13,6 @@ internal sealed class ReliquaryIpc
         EzIPC.Init(this, "RelicTracker");
     }
 
-    // The items the quest still needs, or none when it waits on something else.
     [EzIPC] public bool CanContinueQuest(uint quest, uint[] missing) => ui.CanContinueQuest(quest, missing);
 
     [EzIPC] public bool ContinueQuest(uint quest, uint[] missing) => ui.ContinueQuest(quest, missing);

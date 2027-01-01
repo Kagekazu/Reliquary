@@ -197,3 +197,59 @@ public sealed class CollectableHandIn(ICollectablesWorld world, Func<long> clock
         Detail = detail;
     }
 }
+
+public static class CollectableValue
+{
+    public static uint Of(ComponentSource source, Func<int, uint> countAtLeast)
+    {
+        var total = 0u;
+        var reward = 0;
+        foreach (var tier in source.Lower.Append(new(source.MinCollectability, source.PerCollectable)))
+        {
+            total += countAtLeast(tier.MinCollectability) * (uint)(tier.Count - reward);
+            reward = tier.Count;
+        }
+
+        return total;
+    }
+
+    public static (uint Need, uint Held, uint Credit) Toward(int components, int perCollectable, uint owned, uint value)
+    {
+        var per = (uint)perCollectable;
+        var need = ((uint)components + per - 1) / per;
+        var covered = owned + value >= components ? need : (owned + value) / per;
+        var credit = Math.Min(need, owned / per);
+        return (need, covered - Math.Min(covered, credit), credit);
+    }
+}
+
+public enum FishStep { Catch, HandIn, Full }
+
+public static class FishBatch
+{
+    // Each collectable takes a slot of its own, and so does every other kind of fish that bites.
+    public const int SpareSlots = 10;
+    public const int SmallestBatch = 10;
+
+    // A craft's materials take up to 8 slots while their parts are made.
+    public const int CraftSpareSlots = 5;
+    public const int SmallestCraft = 5;
+
+    public static (FishStep Step, uint Amount) Next(uint missing, uint held, int freeSlots)
+    {
+        var room = (uint)Math.Max(0, freeSlots - SpareSlots);
+        return missing <= room && (held == 0 || room >= SmallestBatch) ? (FishStep.Catch, missing)
+            : held > 0 ? (FishStep.HandIn, 0)
+            : room >= SmallestBatch ? (FishStep.Catch, room)
+            : (FishStep.Full, 0);
+    }
+
+    public static (FishStep Step, uint Amount) NextCraft(uint missing, uint held, int freeSlots)
+    {
+        var room = (uint)Math.Max(0, freeSlots - CraftSpareSlots);
+        return room >= SmallestCraft && (held == 0 || missing <= room) ? (FishStep.Catch, Math.Min(missing, room))
+            : (held > 0 ? FishStep.HandIn : FishStep.Full, 0);
+    }
+
+    public static bool BagsLow(int freeSlots) => freeSlots <= SpareSlots;
+}
