@@ -150,4 +150,4 @@ You don't need these just to track your progress. Setup (the gear) lists them un
 
 </details>
 
-[Report a problem](https://github.com/Kagekazu/RelicTracker/issues) · [Buy me a coffee](https://ko-fi.com/kagekazu)
+[Report a problem](https://github.com/Kagekazu/Reliquary/issues) · [Buy me a coffee](https://ko-fi.com/kagekazu)
