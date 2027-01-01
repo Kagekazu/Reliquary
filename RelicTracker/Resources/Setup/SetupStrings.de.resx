@@ -292,4 +292,10 @@
   <data name="CommandAliases" xml:space="preserve">
     <value>{0} funktionieren genauso wie {1}</value>
   </data>
+  <data name="ShowInItemMenu" xml:space="preserve">
+    <value>Reliquary beim Rechtsklick auf Gegenstände anzeigen</value>
+  </data>
+  <data name="ShowInItemMenuTooltip" xml:space="preserve">
+    <value>Fügt dem Rechtsklickmenü von Relikten und ihren Materialien „Relikt öffnen“ oder „Materialien öffnen“ hinzu.</value>
+  </data>
 </root>

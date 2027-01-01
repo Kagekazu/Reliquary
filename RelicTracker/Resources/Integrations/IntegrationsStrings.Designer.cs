@@ -398,5 +398,11 @@ namespace RelicTracker.Resources.Integrations {
                 return ResourceManager.GetString("WahToolsIsntLoaded", resourceCulture);
             }
         }
+
+        internal static string WaitingForPlugin {
+            get {
+                return ResourceManager.GetString("WaitingForPlugin", resourceCulture);
+            }
+        }
     }
 }

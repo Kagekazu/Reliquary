@@ -219,4 +219,7 @@
   <data name="NoSpotNearNpc" xml:space="preserve">
     <value>NPC 근처에서 설 수 있는 자리를 찾지 못했습니다.</value>
   </data>
+  <data name="WaitingForPlugin" xml:space="preserve">
+    <value>{0} 작업이 끝나기를 기다리는 중</value>
+  </data>
 </root>

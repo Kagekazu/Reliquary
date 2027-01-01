@@ -322,4 +322,10 @@ Ctrl을 누른 채 클릭하면 이 캐릭터의 표시를 지웁니다. 소지�
   <data name="CommandAliases" xml:space="preserve">
     <value>{0} 명령어도 {1}와 똑같이 작동합니다</value>
   </data>
+  <data name="ShowInItemMenu" xml:space="preserve">
+    <value>아이템 우클릭 메뉴에 Reliquary 표시</value>
+  </data>
+  <data name="ShowInItemMenuTooltip" xml:space="preserve">
+    <value>유물과 유물 재료의 우클릭 메뉴에 '유물 열기' 또는 '재료 열기'를 추가합니다.</value>
+  </data>
 </root>

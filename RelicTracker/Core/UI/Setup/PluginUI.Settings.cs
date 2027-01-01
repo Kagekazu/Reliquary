@@ -24,6 +24,13 @@ public sealed partial class PluginUI
             config.OnSettingChanged();
         }
 
+        var showInItemMenu = config.ShowInItemMenu;
+        if (Widgets.CheckRow(SetupStrings.ShowInItemMenu, ref showInItemMenu, SetupStrings.ShowInItemMenuTooltip))
+        {
+            config.ShowInItemMenu = showInItemMenu;
+            config.OnSettingChanged();
+        }
+
         DrawClearManualMarks();
 
         Widgets.Section(SetupStrings.SectionRunning);

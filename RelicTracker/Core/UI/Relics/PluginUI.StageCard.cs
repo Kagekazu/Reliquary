@@ -101,6 +101,7 @@ public sealed partial class PluginUI
                 chainSlot = slot;
                 chainLastTier = null;
                 chainPrepared = false;
+                chainJobs = null;
                 chainManual.Clear();
                 ChainTick();
             }

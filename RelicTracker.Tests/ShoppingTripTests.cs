@@ -63,7 +63,7 @@ public class ShoppingTripTests
         var trip = Trip(shop, (1, 10));
         Run(trip, 2_000);
         Assert.Equal([("1x10", 50u)], shop.Purchases);
-        Assert.Equal((true, null), (trip.Finished, trip.Error));
+        Assert.Equal((true, true, null), (trip.Finished, trip.Succeeded, trip.Error));
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class ShoppingTripTests
         var trip = Trip(shop, (1, 10), (2, 20));
         Run(trip, 2_000);
         Assert.Single(shop.Purchases);
-        Assert.Equal((true, "bags full"), (trip.Finished, trip.Error));
+        Assert.Equal((true, false, "bags full"), (trip.Finished, trip.Succeeded, trip.Error));
 
         var refused = Trip(new FakeShop { Refusal = "busy" }, (1, 10));
         Run(refused, 2_000);

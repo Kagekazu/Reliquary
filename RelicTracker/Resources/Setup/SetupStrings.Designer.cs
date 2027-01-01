@@ -537,6 +537,18 @@ namespace RelicTracker.Resources.Setup {
             }
         }
 
+        internal static string ShowInItemMenu {
+            get {
+                return ResourceManager.GetString("ShowInItemMenu", resourceCulture);
+            }
+        }
+
+        internal static string ShowInItemMenuTooltip {
+            get {
+                return ResourceManager.GetString("ShowInItemMenuTooltip", resourceCulture);
+            }
+        }
+
         internal static string SwapArcanauts {
             get {
                 return ResourceManager.GetString("SwapArcanauts", resourceCulture);

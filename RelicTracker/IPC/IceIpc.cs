@@ -11,6 +11,7 @@ internal static class IceIpc
 
     [EzIPC("ApiVersion")] private static Func<int> Version { get; set; } = null!;
     [EzIPC] private static Func<uint, int, uint, bool> StartRelicRun { get; set; } = null!;
+    [EzIPC("IsRunning")] private static Func<bool> Running { get; set; } = null!;
     [EzIPC] private static Func<string?> RelicRunStatus { get; set; } = null!;
     [EzIPC] private static Action StopRelicRun { get; set; } = null!;
     private static bool _ours;
@@ -29,6 +30,10 @@ internal static class IceIpc
     }
 
     public static string? Status() => IsReady ? RelicRunStatus() : null;
+
+    public static string? WaitReason() => IpcGate.Waiting("Ice's Cosmic Exploration", Running());
+
+    public static bool ReachedStage() => Status() == "Done";
 
     public static bool IsRunningOurs()
     {

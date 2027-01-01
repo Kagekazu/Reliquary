@@ -77,7 +77,8 @@ public sealed partial class PluginUI
                 },
                 DutyBusy(() => lastRun is var (_, before) && Held() <= before),
                 () => ran && !LeavingDuty() && !AutoDutyIpc.IsRunningOurs(),
-                AutoDutyIpc.StopOurs));
+                AutoDutyIpc.StopOurs,
+                Waits: AutoDutyIpc.WaitReason));
             return (actions, []);
         }
 

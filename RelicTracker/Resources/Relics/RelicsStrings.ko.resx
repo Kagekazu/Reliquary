@@ -927,4 +927,13 @@
   <data name="StageRunsDuties" xml:space="preserve">
     <value>진행할 임무: {0}</value>
   </data>
+  <data name="StageForJob" xml:space="preserve">
+    <value>{0}: 직업 {1}/{2}({3})</value>
+  </data>
+  <data name="StageForJobsTooltip" xml:space="preserve">
+    <value>클릭하면 이 단계에 있는 모든 직업으로 실행합니다.</value>
+  </data>
+  <data name="StageForJobsList" xml:space="preserve">
+    <value>직업별로 차례대로: {0}</value>
+  </data>
 </root>

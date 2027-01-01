@@ -189,4 +189,7 @@
   <data name="NoSpotNearNpc" xml:space="preserve">
     <value>Beim NPC wurde kein Platz zum Stehen gefunden.</value>
   </data>
+  <data name="WaitingForPlugin" xml:space="preserve">
+    <value>Wartet, bis {0} fertig ist</value>
+  </data>
 </root>

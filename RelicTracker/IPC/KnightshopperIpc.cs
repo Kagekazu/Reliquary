@@ -85,6 +85,8 @@ internal static class KnightshopperIpc
 
     public static bool IsBusy() => IsReady && Busy();
 
+    public static string? WaitReason() => IpcGate.Waiting("Knightshopper", IsBusy());
+
     public static async Task<uint?> NearestVendor(KnightshopperCurrency currency, uint item)
     {
         try

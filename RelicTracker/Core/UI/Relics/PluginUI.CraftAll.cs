@@ -185,7 +185,8 @@ public sealed partial class PluginUI
             },
             ArtisanIpc.IsCrafting,
             () => before is { } held && GetOnCharacterItemCount(step.ItemId) >= held + (step.Runs * step.Yield) && !ArtisanIpc.IsBusy(),
-            ArtisanIpc.StopOurs);
+            ArtisanIpc.StopOurs,
+            Waits: ArtisanIpc.WaitReason);
     }
 
     // One material that can't be had must not keep the others from being fetched and crafted.

@@ -143,6 +143,54 @@ public class StepRunnerTests
     }
 
     [Fact]
+    public void AStepThePluginConfirmsIsFinished()
+    {
+        var runner = new StepRunner(() => now);
+        FakeJob quest = new(), trade = new();
+        runner.Start("k", [Action("quest", quest) with { Confirmed = () => true }, Action("trade", trade)], []);
+
+        Run(runner, 100);
+        quest.Busy = true;
+        Run(runner, 1_000);
+        Assert.Equal(0, trade.Starts);
+        quest.Busy = false;
+        Run(runner, 1_000);
+        Assert.Equal(0, trade.Starts);
+        Run(runner, 2_000);
+
+        Assert.Equal((1, 0), (trade.Starts, quest.Cancels));
+        Assert.Null(runner.FailedAction);
+    }
+
+    [Fact]
+    public void ABusyPluginIsWaitedFor()
+    {
+        var runner = new StepRunner(() => now);
+        FakeJob craft = new(), gather = new();
+        string? busy = "crafting";
+        runner.Start("k", [Action("craft", craft) with { Waits = () => busy }], []);
+        Run(runner, 3_600_000);
+        Assert.Equal((0, "crafting", true), (craft.Starts, runner.CurrentStatus, runner.IsRunning));
+
+        runner.Stop();
+        Assert.Equal((0, false), (craft.Cancels, runner.IsRunning));
+
+        runner.Start("k", [Action("craft", craft) with { Waits = () => busy }, Action("gather", gather)], []);
+        Run(runner, 1_000);
+        busy = null;
+        Run(runner, 100);
+        Assert.Equal((1, null), (craft.Starts, runner.CurrentStatus));
+
+        runner.Stop();
+        busy = "crafting";
+        runner.Start("k", [Action("craft", craft) with { Waits = () => busy }, Action("gather", gather)], []);
+        Run(runner, 1_000);
+        (craft.Done, busy) = (true, null);
+        Run(runner, 300);
+        Assert.Equal((1, 1), (craft.Starts, gather.Starts));
+    }
+
+    [Fact]
     public void RefusedStartStopsWithTheReason()
     {
         var runner = new StepRunner(() => now);
@@ -247,6 +295,13 @@ public class StepRunnerTests
         runner.Start("k", [wrapped], []);
         Run(runner, 10_000);
         Assert.Equal((1, "trip: no visits"), (gather.Starts, runner.Error));
+        runner.Start("k", [StepRunner.Wrap(() => now, Action("gather", gather) with { Confirmed = () => true }, inner =>
+        {
+            inner.Start("g", [Action("trip", trip) with { DrivesItself = true }, Action("gather", gather)], []);
+            return null;
+        })], []);
+        Run(runner, 10_000);
+        Assert.Equal("gather", runner.FailedAction);
 
         trip.StartError = "not loaded";
         Assert.Equal("trip: not loaded", wrapped.Start());

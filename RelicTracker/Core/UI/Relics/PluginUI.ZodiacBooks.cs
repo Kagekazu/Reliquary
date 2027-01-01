@@ -468,7 +468,10 @@ public sealed partial class PluginUI
             // WahTools counts its own kills; a hunt that ends short of the book's count ends the round, not the loop.
             () => Killed() || hunt?.Succeeded == true,
             run => run.Error ?? (run.FailedFarm is { } farm ? FarmFailureText(farm) : null),
-            run => run.Farm is { } farm ? BookFateStatus(fates, farm, RelicsStrings.FarmWaitingMovingOn) : null);
+            run => run.Farm is { } farm ? BookFateStatus(fates, farm, RelicsStrings.FarmWaitingMovingOn) : null) with
+        {
+            Waits = WahToolsIpc.WaitReason,
+        };
     }
 
     private uint PoeticsHeld() => TomestonesHeld(PoeticsTomestone);

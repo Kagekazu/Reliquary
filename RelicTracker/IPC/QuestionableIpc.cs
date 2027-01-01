@@ -18,6 +18,7 @@ internal static class QuestionableIpc
     [EzIPC] private static Func<string?> GetStopKind { get; set; } = null!;
     [EzIPC] private static Func<string, (bool Locked, string? Reason)> IsQuestLockedReason { get; set; } = null!;
     private static bool _started;
+    private static string? _completed;
     private static (DateTime Written, bool Runs) _duties;
 
     static QuestionableIpc() => EzIPC.Init(typeof(QuestionableIpc), InternalName, SafeWrapper.AnyException);
@@ -36,6 +37,7 @@ internal static class QuestionableIpc
 
     public static bool TryStart(uint questId, out string? error)
     {
+        _completed = null;
         error = !IsReady ? IntegrationsStrings.QuestionableIsntLoaded
             : Running() ? IntegrationsStrings.QuestionableIsAlreadyRunning
             : !StartSingleQuest(questId.ToString()) ? IntegrationsStrings.QuestionableDidntStartThisQuest
@@ -45,6 +47,12 @@ internal static class QuestionableIpc
     }
 
     public static bool IsRunning() => Running();
+
+    public static string? WaitReason() => IpcGate.Waiting("Questionable", Running());
+
+    public static bool Completed(uint questId) => _completed == questId.ToString();
+
+    [EzIPCEvent] private static void QuestCompleted(string questId) => _completed = questId;
 
     public static string? StopReason() =>
         GetStopKind() != "Finished" && GetStopReason() is { } reason && !string.IsNullOrWhiteSpace(reason) ? reason : null;

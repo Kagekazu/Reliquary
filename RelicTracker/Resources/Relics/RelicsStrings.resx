@@ -923,4 +923,13 @@ If a stage needs something only you can do, it prepares the later stages (their 
   <data name="StageRunsDuties" xml:space="preserve">
     <value>Duties it will run: {0}</value>
   </data>
+  <data name="StageForJob" xml:space="preserve">
+    <value>{0}: job {1} of {2} ({3})</value>
+  </data>
+  <data name="StageForJobsTooltip" xml:space="preserve">
+    <value>Click to do this step for every job that is on it.</value>
+  </data>
+  <data name="StageForJobsList" xml:space="preserve">
+    <value>One job after another: {0}</value>
+  </data>
 </root>

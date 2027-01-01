@@ -19,6 +19,8 @@ internal static class WahToolsIpc
     private static bool _catching;
     private static bool _ending;
     private static bool _hunting;
+    private static uint _fish;
+    private static volatile bool _caught;
 
     static WahToolsIpc() => EzIPC.Init(typeof(WahToolsIpc), InternalName, SafeWrapper.AnyException);
 
@@ -41,6 +43,7 @@ internal static class WahToolsIpc
 
     public static bool TryCatch(uint itemId, uint amount, int minCollectability, out string? error)
     {
+        (_fish, _caught) = (itemId, false);
         var started = minCollectability > 0 ? CatchCollectable(itemId, (int)amount, minCollectability) : Catch(itemId, (int)amount);
         _catching |= started;
         error = started ? null : RefusalText(IntegrationsStrings.WahToolsDidntAcceptThisFish);
@@ -51,7 +54,13 @@ internal static class WahToolsIpc
         Busy() || (CatchStatus() is { } status
             && (status.StartsWith("fishing", StringComparison.OrdinalIgnoreCase) || status.StartsWith("finishing", StringComparison.OrdinalIgnoreCase)));
 
+    public static string? WaitReason() => IpcGate.Waiting("WahTools", IsBusy());
+
     public static bool IsCatching() => _catching && IsBusy();
+
+    public static bool Caught() => _caught;
+
+    [EzIPCEvent("Feesh.CatchDone")] private static void CatchDone(uint fishId, bool done) => _caught = done && fishId == _fish;
 
     public static HunterSettings? Hunter()
     {

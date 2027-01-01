@@ -31,6 +31,8 @@ public sealed class ShoppingTrip(IShopWorld world, Func<long> clockMs, IReadOnly
 
     public string? Error { get; private set; }
 
+    public bool Succeeded { get; private set; }
+
     public void Start() => LookAround();
 
     public void Update()
@@ -46,6 +48,7 @@ public sealed class ShoppingTrip(IShopWorld world, Func<long> clockMs, IReadOnly
             boughtAt = clockMs();
             if (left.Count == 0 || !world.Bought)
             {
+                Succeeded = world.Bought;
                 Error = world.Outcome;
                 Finished = true;
                 return;

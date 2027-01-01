@@ -178,11 +178,13 @@ public sealed class RelicItemNavigationIndex
 
 internal sealed unsafe class RelicContextMenu : IDisposable
 {
+    private readonly Configuration config;
     private readonly RelicItemNavigationIndex index;
     private readonly PluginUI ui;
 
-    public RelicContextMenu(PluginUI ui, RelicItemNavigationIndex index)
+    public RelicContextMenu(Configuration config, PluginUI ui, RelicItemNavigationIndex index)
     {
+        this.config = config;
         this.ui = ui;
         this.index = index;
         Svc.ContextMenu.OnMenuOpened += OnMenuOpened;
@@ -192,7 +194,7 @@ internal sealed unsafe class RelicContextMenu : IDisposable
 
     private void OnMenuOpened(IMenuOpenedArgs args)
     {
-        if (args.MenuType != ContextMenuType.Inventory)
+        if (!config.ShowInItemMenu || args.MenuType != ContextMenuType.Inventory)
         {
             return;
         }

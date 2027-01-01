@@ -9,6 +9,7 @@ namespace RelicTracker;
 public sealed partial class PluginUI
 {
     private (string Series, Job Job) shownJob;
+    private int askedStage;
 
     private int DrawJobStageTable(RelicLine line, IReadOnlyList<Job> jobs, int slot, int selected, RelicOwnership ownership)
     {
@@ -40,6 +41,7 @@ public sealed partial class PluginUI
         }
 
         var names = jobs.Select(GameText.Job).ToArray();
+        var clicked = -1;
         Widgets.BlockGrid("##JobStageTable", names.Max(name => ImGui.CalcTextSize(name).X), [.. Enumerable.Range(0, tiers).Select(tier => GameText.Name(line.StepName(tier)))], open ? jobs.Count : 1, (index, height) =>
         {
             var row = open ? index : slot;
@@ -81,9 +83,65 @@ public sealed partial class PluginUI
 
                 Widgets.Tooltip($"{names[row]} - {(now ? status[row] : GameText.Name(line.StepName(tier)))}\n{ItemDisplayNames.Resolve(line.RelicId(row, tier))}");
             }
-        }, selectedColumn: selected);
+        }, selectedColumn: selected,
+            columnHelp: tier => Enumerable.Range(0, jobs.Count).Any(row => current[row] == tier && StageRunnable(line, line.StepName(tier), row)) ? RelicsStrings.StageForJobsTooltip : null,
+            columnClicked: tier => clicked = tier);
+        DrawStageForJobs(line, clicked);
         ImGui.Spacing();
         return selected;
+    }
+
+    private void DrawStageForJobs(RelicLine line, int clicked)
+    {
+        if (clicked >= 0)
+        {
+            askedStage = clicked;
+            ImGui.OpenPopup("##stage_for_jobs");
+        }
+
+        using var popup = ImRaii.Popup("##stage_for_jobs");
+        if (!popup)
+        {
+            return;
+        }
+
+        var stepName = line.StepName(askedStage);
+        int[] slots = [.. Enumerable.Range(0, line.JobList.Count).Where(slot => IsOnStage(line, slot, askedStage))];
+        int[] noGearset = [.. slots.Where(slot => IsJobBound(line, stepName, slot) && GearsetFor(line.JobList[slot]) < 0)];
+        int[] ready = [.. slots.Except(noGearset)];
+        string Jobs(int[] of) => string.Join(", ", of.Select(slot => GameText.Job(line.JobList[slot])));
+        var skipped = noGearset.Length == 0 ? null : Loc.Format(RelicsStrings.RunnerNoGearsetFor, Jobs(noGearset));
+
+        ImGui.TextColored(HeaderColor, GameText.Name(stepName));
+        ImGui.PushTextWrapPos(RunnerWidth);
+        if (ready.Length > 0)
+        {
+            ImGui.TextUnformatted(Loc.Format(RelicsStrings.StageForJobsList, Jobs(ready)));
+        }
+
+        if (skipped is not null)
+        {
+            ImGui.TextColored(WarningColor, skipped);
+        }
+
+        ImGui.PopTextWrapPos();
+        using (ImRaii.Disabled(stepRunner.IsRunning || ready.Length == 0))
+        {
+            if (Widgets.PrimaryButton(RelicsStrings.DoThisStep + "##stage_for_jobs_start"))
+            {
+                chainLine = line;
+                chainLastTier = null;
+                chainJobs = new(stepName, ready, skipped);
+                chainManual.Clear();
+                ChainTick();
+                ImGui.CloseCurrentPopup();
+            }
+        }
+
+        if (stepRunner.IsRunning)
+        {
+            Widgets.Tooltip(RelicsStrings.RunnerAnotherStepIsRunning, ImGuiHoveredFlags.AllowWhenDisabled);
+        }
     }
 
     private (int Value, int Max)? StageProgress(RelicLine line, int slot, int tier)

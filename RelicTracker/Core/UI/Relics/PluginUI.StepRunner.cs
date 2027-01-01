@@ -17,6 +17,7 @@ public sealed partial class PluginUI
     private int chainSlot;
     private int? chainLastTier;
     private bool chainPrepared;
+    private JobRounds? chainJobs;
     private readonly List<ManualStep> chainManual = [];
     private const long SaveIntervalMs = 60_000;
     private long lastSave;
@@ -82,6 +83,12 @@ public sealed partial class PluginUI
             return;
         }
 
+        if (chainJobs is not null)
+        {
+            JobsTick(line, chainJobs);
+            return;
+        }
+
         var slot = chainSlot;
         var job = line.JobList.ElementAtOrDefault(slot);
         if (chainLastTier is not null)
@@ -128,6 +135,41 @@ public sealed partial class PluginUI
                 break;
         }
     }
+
+    private void JobsTick(RelicLine line, JobRounds jobs)
+    {
+        if (chainLastTier is not null)
+        {
+            if (stepRunner.FailedAction is not null)
+            {
+                chainLine = null;
+                return;
+            }
+
+            jobs.AddLeft(GameText.Job(line.JobList[chainSlot]),
+                stepRunner.Manual.Skip(chainManual.Count).Where(entry => entry.Kind != ManualKind.TurnInAfterMaterials).Select(entry => entry.Text));
+        }
+
+        chainManual.Clear();
+        chainManual.AddRange(jobs.Left.Select(text => new ManualStep(text)));
+        InvalidateOwnershipCache();
+        var tier = line.Steps.IndexOf(jobs.Stage);
+        if (jobs.Next(slot => IsOnStage(line, slot, tier)) is { } next)
+        {
+            chainSlot = next;
+            StartStage(line, jobs.Stage, next, withTurnIn: true,
+                Loc.Format(RelicsStrings.StageForJob, GameText.Name(jobs.Stage), jobs.Number, jobs.Total, GameText.Job(line.JobList[next])), chainManual);
+            chainLastTier = tier;
+            return;
+        }
+
+        chainLine = null;
+        stepRunnerTitle = Loc.Format(chainManual.Count == 0 ? RelicsStrings.ChainFinished : RelicsStrings.ChainBlocked, GameText.Name(jobs.Stage));
+        StartRun($"{line.CollectType}|{jobs.Stage}|jobs", [], [.. chainManual]);
+    }
+
+    private bool IsOnStage(RelicLine line, int slot, int tier) =>
+        CurrentStepTier(line, slot, GetOwnership()) == tier && StageRunnable(line, line.StepName(tier), slot);
 
     private void StartRun(string key, IEnumerable<StepAction> actions, IReadOnlyList<ManualStep> manual)
     {
@@ -192,7 +234,7 @@ public sealed partial class PluginUI
     private bool IsShopOnly(RelicLine line, string stepName, int slot, StepTrade? trade) =>
         catalog.QuestsFor(line.CollectType, stepName)?.ForSlot(slot) is { } quests && trade?.IsShopOnly(quests, id => IsQuestDone(id + 65536u)) == true;
 
-    private void StartStage(RelicLine line, string stepName, int slot, bool withTurnIn, string title)
+    private void StartStage(RelicLine line, string stepName, int slot, bool withTurnIn, string title, IReadOnlyList<ManualStep>? before = null)
     {
         var job = line.JobList.ElementAtOrDefault(slot);
         var (actions, manual) = TryPlanStep(line, stepName, slot, withTurnIn);
@@ -203,7 +245,7 @@ public sealed partial class PluginUI
         }
 
         stepRunnerTitle = title;
-        StartRun($"{line.CollectType}|{stepName}|{slot}", actions, manual);
+        StartRun($"{line.CollectType}|{stepName}|{slot}", actions, [.. before ?? [], .. manual]);
     }
 
     private (List<StepAction> Actions, List<ManualStep> Manual) TryPlanStep(RelicLine line, string stepName, int slot, bool withTurnIn = true)
@@ -470,7 +512,8 @@ public sealed partial class PluginUI
                         () => { },
                         null,
                         () => ArtisanIpc.IsListHalted() ? Resources.Integrations.IntegrationsStrings.ArtisanPausedTheList
-                            : products.Any(item => item.Hq && GetOnCharacterItemCount(item.ItemId) > GetOnCharacterHqCount(item.ItemId)) ? RelicsStrings.CraftNeedsHighQuality : null), () => CraftTargets(line, stepName, slot), job));
+                            : products.Any(item => item.Hq && GetOnCharacterItemCount(item.ItemId) > GetOnCharacterHqCount(item.ItemId)) ? RelicsStrings.CraftNeedsHighQuality : null,
+                        Waits: ArtisanIpc.WaitReason), () => CraftTargets(line, stepName, slot), job));
                 }
                 else if (withTurnIn)
                 {
@@ -703,10 +746,14 @@ public sealed partial class PluginUI
 
         if (tier > 0 && stepName == "Zodiac")
         {
-            // His Dark Materia is only accepted and continued with the Nexus weapon equipped.
+            // His Dark Materia is only accepted and continued with the Nexus weapon equipped, and only opens the trade.
             AddWear(line.RelicId(slot, tier - 1), job, turnIn);
+            turnIn.Add(QuestAction(upgrade, RelicsStrings.RunnerDoQuest, () => IsQuestDone(upgrade + 65536u)));
+            PlanTrade(line, stepName, slot, catalog.TradeFor(line.CollectType, stepName)!, turnIn, manual);
+            return;
         }
-        else if (tier > 0 && slot < line.JobList.Count)
+
+        if (tier > 0 && slot < line.JobList.Count)
         {
             AddSwapOut(line.RelicId(slot, tier - 1), line.JobList[slot], turnIn);
         }

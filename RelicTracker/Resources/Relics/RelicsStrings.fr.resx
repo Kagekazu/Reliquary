@@ -927,4 +927,13 @@ Si un stade demande quelque chose que vous seul pouvez faire, il prépare les st
   <data name="StageRunsDuties" xml:space="preserve">
     <value>Missions prévues : {0}</value>
   </data>
+  <data name="StageForJob" xml:space="preserve">
+    <value>{0} : job {1} sur {2} ({3})</value>
+  </data>
+  <data name="StageForJobsTooltip" xml:space="preserve">
+    <value>Cliquez pour faire cette étape avec chaque job qui en est là.</value>
+  </data>
+  <data name="StageForJobsList" xml:space="preserve">
+    <value>Un job après l'autre : {0}</value>
+  </data>
 </root>

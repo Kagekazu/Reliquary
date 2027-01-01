@@ -321,4 +321,10 @@
   <data name="CommandAliases" xml:space="preserve">
     <value>{0} work the same as {1}</value>
   </data>
+  <data name="ShowInItemMenu" xml:space="preserve">
+    <value>Show Reliquary when you right-click an item</value>
+  </data>
+  <data name="ShowInItemMenuTooltip" xml:space="preserve">
+    <value>Adds “Open Relic” or “Open Materials” to the right-click menu of relics and their materials.</value>
+  </data>
 </root>

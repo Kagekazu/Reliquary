@@ -322,4 +322,10 @@ Ctrlを押しながらクリックすると、このキャラクターのチェ�
   <data name="CommandAliases" xml:space="preserve">
     <value>{0} は {1} と同じように使えます</value>
   </data>
+  <data name="ShowInItemMenu" xml:space="preserve">
+    <value>アイテムの右クリックメニューにReliquaryを表示</value>
+  </data>
+  <data name="ShowInItemMenuTooltip" xml:space="preserve">
+    <value>レリックとその素材の右クリックメニューに「レリックを開く」または「素材を開く」を追加します。</value>
+  </data>
 </root>

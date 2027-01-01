@@ -923,4 +923,13 @@
   <data name="StageRunsDuties" xml:space="preserve">
     <value>將要進行的任務：{0}</value>
   </data>
+  <data name="StageForJob" xml:space="preserve">
+    <value>{0}：第 {1}/{2} 個職業（{3}）</value>
+  </data>
+  <data name="StageForJobsTooltip" xml:space="preserve">
+    <value>點擊後，為處於此階段的每個職業執行此步驟。</value>
+  </data>
+  <data name="StageForJobsList" xml:space="preserve">
+    <value>依序執行：{0}</value>
+  </data>
 </root>

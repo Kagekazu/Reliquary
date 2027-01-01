@@ -22,7 +22,7 @@ public sealed partial class PluginUI
     // "You cannot currently equip this item", "part of a registered gear set" and "trade a high-quality item"; melded materia is never given up.
     private static readonly uint[] HarmlessTradeQuestions = [2436, 17862, 102434];
 
-    private static StepAction RunAction<T>(string label, Func<T> create, Func<bool> isDone, Func<T, string?> why, Func<T, string?>? status = null) where T : class, IRun
+    private static StepAction RunAction<T>(string label, Func<T> create, Func<bool> isDone, Func<T, string?> why, Func<T, string?>? status = null, Func<T, bool>? confirmed = null) where T : class, IRun
     {
         T? run = null;
         return new(
@@ -43,7 +43,8 @@ public sealed partial class PluginUI
             null,
             () => run is null ? null : why(run),
             () => run is null ? null : status?.Invoke(run),
-            DrivesItself: true);
+            DrivesItself: true,
+            Confirmed: () => run is not null && confirmed?.Invoke(run) == true);
     }
 
     private static ManualStep NeedsPlugin(string task, string plugin) => new(Loc.Format(RelicsStrings.RunnerNeedsPlugin, task, plugin), plugin);
@@ -99,7 +100,9 @@ public sealed partial class PluginUI
             isDone,
             QuestionableIpc.StopOurs,
             QuestionableIpc.Finished,
-            QuestionableIpc.StopReason);
+            QuestionableIpc.StopReason,
+            Confirmed: () => !stopWhenDone && QuestionableIpc.Completed(questId),
+            Waits: QuestionableIpc.WaitReason);
     }
 
     private readonly record struct GatherTarget(uint Item, uint Amount, string What, Func<bool> IsDone);
@@ -121,7 +124,9 @@ public sealed partial class PluginUI
             GatherChillIpc.CancelOwnJob,
             null,
             GatherChillIpc.JobFailure,
-            () => GatherStatus(NextWindows()));
+            () => GatherStatus(NextWindows()),
+            Confirmed: GatherChillIpc.Succeeded,
+            Waits: GatherChillIpc.WaitReason);
         return AtHome(gather, () => targets.Any(target => !target.IsDone() && NodeTimes.NeedsHomeWorld(Svc.Data.Excel, target.Item)));
 
         (int Start, int Length)[] NextWindows()
@@ -214,7 +219,9 @@ public sealed partial class PluginUI
             () => isDone() || (enoughToHandIn is not null && (bagsLow || enoughToHandIn())),
             WahToolsIpc.StopOurs,
             WahToolsIpc.ReleaseIfOurs,
-            () => bagsLow ? RelicsStrings.BagsFullStopped : null);
+            () => bagsLow ? RelicsStrings.BagsFullStopped : null,
+            Confirmed: WahToolsIpc.Caught,
+            Waits: WahToolsIpc.WaitReason);
     }
 
     private static void RunnerLog(string message) => Svc.Log.Information($"[Reliquary] {message}");
@@ -281,7 +288,8 @@ public sealed partial class PluginUI
             () => AutoDutyIpc.TryRun(territory, mode, unsynced, out var error) ? null : error,
             DutyBusy(() => false, unsynced ? new(() => Environment.TickCount64, LeavingDuty, InDutyQueue, () => QueueUnsynced(content)) : null),
             done,
-            AutoDutyIpc.StopOurs));
+            AutoDutyIpc.StopOurs,
+            Waits: AutoDutyIpc.WaitReason));
         return true;
     }
 
@@ -462,7 +470,10 @@ public sealed partial class PluginUI
                     () => Svc.Condition[ConditionFlag.InDutyQueue] || Svc.Condition[ConditionFlag.WaitingForDutyFinder] || Svc.ClientState.TerritoryType == horn),
                 isDone, visits),
             isDone,
-            OccultFailureText);
+            OccultFailureText) with
+        {
+            Waits = () => occult.Quest == 0 || IsQuestAccepted(occult.Quest) ? null : QuestionableIpc.WaitReason(),
+        };
         return content.Length == 0 || yes.Length == 0 ? farm with { Start = () => RelicsStrings.OccultCouldntQueue } : farm;
     }
 

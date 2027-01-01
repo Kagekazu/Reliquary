@@ -927,4 +927,13 @@
   <data name="StageRunsDuties" xml:space="preserve">
     <value>周回するコンテンツ: {0}</value>
   </data>
+  <data name="StageForJob" xml:space="preserve">
+    <value>{0}: ジョブ {1}/{2}（{3}）</value>
+  </data>
+  <data name="StageForJobsTooltip" xml:space="preserve">
+    <value>クリックすると、この段階にいるすべてのジョブで順番に実行します。</value>
+  </data>
+  <data name="StageForJobsList" xml:space="preserve">
+    <value>実行するジョブ（順番）: {0}</value>
+  </data>
 </root>

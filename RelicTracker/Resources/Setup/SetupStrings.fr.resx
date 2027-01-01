@@ -322,4 +322,10 @@ Maintenez Ctrl et cliquez pour les supprimer pour ce personnage. Les objets que 
   <data name="CommandAliases" xml:space="preserve">
     <value>{0} fonctionnent comme {1}</value>
   </data>
+  <data name="ShowInItemMenu" xml:space="preserve">
+    <value>Afficher Reliquary au clic droit sur un objet</value>
+  </data>
+  <data name="ShowInItemMenuTooltip" xml:space="preserve">
+    <value>Ajoute « Ouvrir la relique » ou « Ouvrir Matériaux » au menu du clic droit des reliques et de leurs matériaux.</value>
+  </data>
 </root>

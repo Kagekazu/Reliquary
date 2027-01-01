@@ -62,6 +62,8 @@ internal static class AutoDutyIpc
         return _ours;
     }
 
+    public static string? WaitReason() => IpcGate.Waiting(InternalName, IsActive());
+
     public static bool IsRunningOurs()
     {
         _ours = _ours && IsActive();

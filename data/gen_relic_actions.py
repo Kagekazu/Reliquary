@@ -86,7 +86,7 @@ TALK_STEPS = {
     ("A Relic Reborn", "Novus"): (JALZAHN, [(721069, None, "YESNO_MESSAGE")]),
     # Soulglaze the Novus, then trade it once full of light.
     ("A Relic Reborn", "Nexus"): (JALZAHN, [(721103, None, "YESNO_MESSAGE"), (721104, None, "YESNO_MESSAGE")]),
-    # Later Zodiac weapons; the first comes from His Dark Materia. The 1.4% warning is only a scene: every answer succeeds.
+    # Opened by His Dark Materia. The 1.4% warning is only a scene: every answer succeeds.
     ("A Relic Reborn", "Zodiac"): (JALZAHN, [(721117, None, "YESNO_MESSAGE")]),
     ("A Relic Reborn", "Zeta"): (JALZAHN, [(721146, None, "YESNO_MESSAGE")]),
     # Eureka (Gerolt in each zone, from the zones' Lua scripts): the zone Gerolts have one event, so no NPC menu.
@@ -120,7 +120,7 @@ EOBJ_FIRST_ID = 2000000
 STEP_QUEST_OVERRIDES = {
     ("Anima Weapons", "Complete"): {2396},  # Born Again Anima
     ("Anima Weapons", "Lux"): {2404},  # Best Friends Forever
-    ("A Relic Reborn", "Zodiac"): {361},  # His Dark Materia: the first Zodiac weapon; later ones are recreated at Jalzahn
+    ("A Relic Reborn", "Zodiac"): {361},  # His Dark Materia: gives no weapon, it opens the trade with Jalzahn
     # Splendorous upgrades take and give tools through QuestClassJobReward, not the Quest sheet's item columns.
     ("Splendorous Tools", "Splendorous"): {4730},  # An Original Improvement
     ("Splendorous Tools", "Augmented"): {4731},  # A Dedicated Tool

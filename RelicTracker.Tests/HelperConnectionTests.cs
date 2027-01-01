@@ -84,6 +84,9 @@ public class HelperConnectionTests
     private static void Offer(string name, Delegate call) =>
         Member(Channel(name), call.Method.ReturnType == typeof(void) ? "Action" : "Func").SetValue(Channel(name), call);
 
+    private static void Send(string name, params object[] message) =>
+        Channel(name).GetType().GetMethod("SendMessage", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(Channel(name), [message]);
+
     private static void Load(string internalName)
     {
         var plugin = DispatchProxy.Create<IExposedPlugin, FakePlugin>();
@@ -142,6 +145,25 @@ public class HelperConnectionTests
         Offer("Questionable.CanRedoQuest", (string quest) => quest == "4731");
         Assert.True(QuestionableIpc.CanStart(4731));
         Assert.False(QuestionableIpc.CanStart(4732));
+    }
+
+    [Fact]
+    public void ADoneMessageCountsForTheJobThatWasAskedFor()
+    {
+        Assert.False(QuestionableIpc.TryStart(361, out _));
+        Send("Questionable.QuestCompleted", "361");
+        Assert.True(QuestionableIpc.Completed(361));
+        Assert.False(QuestionableIpc.Completed(360));
+        QuestionableIpc.TryStart(361, out _);
+        Assert.False(QuestionableIpc.Completed(361));
+
+        Offer("WahTools.Feesh.Catch", (uint _, int _) => true);
+        Assert.True(WahToolsIpc.TryCatch(5, 1, 0, out _));
+        Send("WahTools.Feesh.CatchDone", 6u, true);
+        Send("WahTools.Feesh.CatchDone", 5u, false);
+        Assert.False(WahToolsIpc.Caught());
+        Send("WahTools.Feesh.CatchDone", 5u, true);
+        Assert.True(WahToolsIpc.Caught());
     }
 
     [Fact]

@@ -9,6 +9,7 @@ internal static class GatherChillIpc
     private const int RequiredApiVersion = 6;
     private const int JobRunning = 1;
     private const int JobStopping = 2;
+    private const int JobSucceeded = 3;
     private const int JobFailed = 4;
     private const string JobOwner = "Reliquary";
 
@@ -20,6 +21,7 @@ internal static class GatherChillIpc
     [EzIPC("CancelJob")] private static Func<string, Guid, bool> Cancel { get; set; } = null!;
     private static Guid _jobId;
     private static string? _jobFailure;
+    private static bool _jobSucceeded;
     private static (int Gathered, int Wanted) _jobProgress;
     private static readonly Dictionary<uint, bool> CanGatherCache = [];
 
@@ -32,6 +34,8 @@ internal static class GatherChillIpc
     public static bool IsReady => ApiVersion() >= RequiredApiVersion;
 
     public static bool IsBusy() => IsReady && Busy();
+
+    public static string? WaitReason() => IpcGate.Waiting("Gather & Chill", IsBusy());
 
     public static bool CanGather(uint itemId)
     {
@@ -67,6 +71,7 @@ internal static class GatherChillIpc
         if (result == 0 && jobId != Guid.Empty)
         {
             _jobFailure = null;
+            _jobSucceeded = false;
             _jobProgress = (0, items.Sum(item => item.Amount));
             _jobId = jobId;
             return true;
@@ -92,11 +97,14 @@ internal static class GatherChillIpc
 
         var job = GetJob(_jobId);
         _jobProgress = (job.Gathered, job.Wanted);
+        _jobSucceeded = job.State == JobSucceeded;
         _jobFailure = job.State == JobFailed && !string.IsNullOrWhiteSpace(job.Message) ? job.Message : null;
         return job.State is JobRunning or JobStopping;
     }
 
     public static string? JobFailure() => _jobFailure;
+
+    public static bool Succeeded() => _jobSucceeded;
 
     public static (int Gathered, int Wanted) JobProgress() => _jobProgress;
 

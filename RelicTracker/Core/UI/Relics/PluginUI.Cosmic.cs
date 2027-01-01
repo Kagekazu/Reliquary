@@ -85,7 +85,9 @@ public sealed partial class PluginUI
             StepDone,
             IceIpc.StopOurs,
             null,
-            IceIpc.Status));
+            IceIpc.Status,
+            Confirmed: IceIpc.ReachedStage,
+            Waits: IceIpc.WaitReason));
         return (actions, manual);
     }
 

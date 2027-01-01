@@ -109,7 +109,8 @@ public sealed partial class PluginUI
             () => started && !ArtisanIpc.IsListHalted(),
             () => { },
             null,
-            () => ArtisanIpc.IsListHalted() ? Resources.Integrations.IntegrationsStrings.ArtisanPausedTheList : null);
+            () => ArtisanIpc.IsListHalted() ? Resources.Integrations.IntegrationsStrings.ArtisanPausedTheList : null,
+            Waits: ArtisanIpc.WaitReason);
     }
 
     private StepAction WithCraftPrep(StepAction list, Func<IEnumerable<(uint ItemId, int Missing)>> targets, Job preferred) =>

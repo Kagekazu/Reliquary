@@ -130,4 +130,6 @@ internal static class ArtisanIpc
     public static bool IsListHalted() => IsListPaused() || (GetStopRequest() && Busy());
 
     public static bool IsCrafting() => IsBusy() && !IsListHalted();
+
+    public static string? WaitReason() => IpcGate.Waiting("Artisan", IsCrafting());
 }

@@ -292,4 +292,10 @@
   <data name="CommandAliases" xml:space="preserve">
     <value>{0} 與 {1} 作用相同</value>
   </data>
+  <data name="ShowInItemMenu" xml:space="preserve">
+    <value>在物品右鍵選單中顯示 Reliquary</value>
+  </data>
+  <data name="ShowInItemMenuTooltip" xml:space="preserve">
+    <value>在遺物及其素材的右鍵選單中加入「開啟遺物」或「開啟素材」。</value>
+  </data>
 </root>

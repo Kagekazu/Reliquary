@@ -1545,6 +1545,24 @@ namespace RelicTracker.Resources.Relics {
             }
         }
 
+        internal static string StageForJob {
+            get {
+                return ResourceManager.GetString("StageForJob", resourceCulture);
+            }
+        }
+
+        internal static string StageForJobsList {
+            get {
+                return ResourceManager.GetString("StageForJobsList", resourceCulture);
+            }
+        }
+
+        internal static string StageForJobsTooltip {
+            get {
+                return ResourceManager.GetString("StageForJobsTooltip", resourceCulture);
+            }
+        }
+
         internal static string StageNotAutomated {
             get {
                 return ResourceManager.GetString("StageNotAutomated", resourceCulture);

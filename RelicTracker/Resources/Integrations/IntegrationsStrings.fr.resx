@@ -219,4 +219,7 @@
   <data name="NoSpotNearNpc" xml:space="preserve">
     <value>Aucun endroit où se tenir n'a été trouvé près du PNJ.</value>
   </data>
+  <data name="WaitingForPlugin" xml:space="preserve">
+    <value>En attente que {0} ait terminé</value>
+  </data>
 </root>

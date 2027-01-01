@@ -11,7 +11,9 @@ public sealed record StepAction(
     Func<string?>? Status = null,
     bool DrivesItself = false,
     bool Quiet = false,
-    uint Duty = 0);
+    uint Duty = 0,
+    Func<bool>? Confirmed = null,
+    Func<string?>? Waits = null);
 
 public enum ManualKind
 {
@@ -44,6 +46,7 @@ public sealed class StepRunner(Func<long> clockMs)
 
     private readonly Queue<StepAction> queue = new();
     private StepAction? current;
+    private bool started;
     private bool sawBusy;
     private long startedAt;
     private long idleSince = -1;
@@ -55,7 +58,7 @@ public sealed class StepRunner(Func<long> clockMs)
 
     public string? CurrentLabel => current?.Label;
 
-    public string? CurrentStatus => current?.Status?.Invoke();
+    public string? CurrentStatus => started ? current?.Status?.Invoke() : current?.Waits?.Invoke();
 
     public string? FailedAction { get; private set; }
 
@@ -101,6 +104,7 @@ public sealed class StepRunner(Func<long> clockMs)
             Cancel = runner.Stop,
             Finished = null,
             WhyUnfinished = Why,
+            Confirmed = () => runner.FailedAction is null && last.Confirmed?.Invoke() == true,
             Status = () => runner.CurrentLabel is not { } now ? null
                 : OnLast() ? runner.CurrentStatus
                 : runner.CurrentStatus is { } status ? $"{now}: {status}" : now,
@@ -125,7 +129,11 @@ public sealed class StepRunner(Func<long> clockMs)
 
     public void Stop()
     {
-        current?.Cancel();
+        if (started)
+        {
+            current?.Cancel();
+        }
+
         current = null;
         queue.Clear();
     }
@@ -170,12 +178,30 @@ public sealed class StepRunner(Func<long> clockMs)
             }
 
             current = queue.Dequeue();
+            startedAt = clockMs();
+            started = sawBusy = false;
             if (current.IsDone())
             {
                 Complete();
                 return;
             }
+        }
 
+        if (!started)
+        {
+            if (current.Waits?.Invoke() is not null)
+            {
+                sawBusy = true;
+                return;
+            }
+
+            if (sawBusy && current.IsDone())
+            {
+                Complete();
+                return;
+            }
+
+            started = true;
             string? error;
             try
             {
@@ -236,7 +262,7 @@ public sealed class StepRunner(Func<long> clockMs)
             return;
         }
 
-        if (!current.IsDone())
+        if (!current.IsDone() && current.Confirmed?.Invoke() != true)
         {
             var why = current.WhyUnfinished?.Invoke();
             current.Cancel();

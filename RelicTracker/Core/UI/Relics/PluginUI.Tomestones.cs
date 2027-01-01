@@ -97,7 +97,8 @@ public sealed partial class PluginUI
             () => Paid() && !LeavingDuty(),
             AutoDutyIpc.StopOurs,
             null,
-            () => Loc.Format(RelicsStrings.TomestoneRunEndedEarly, DutyName(pick.Duty.Content))));
+            () => Loc.Format(RelicsStrings.TomestoneRunEndedEarly, DutyName(pick.Duty.Content)),
+            Waits: AutoDutyIpc.WaitReason));
         return true;
     }
 

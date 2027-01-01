@@ -89,7 +89,11 @@ public sealed partial class PluginUI
         () => new ShoppingTrip(new GameShopWorld(currency), () => Environment.TickCount64,
             WithStorage([.. targets().Where(target => GetOnCharacterItemCount(target.ItemId) < target.Quantity)])),
         isDone,
-        trip => trip.Error);
+        trip => trip.Error,
+        confirmed: trip => trip.Succeeded) with
+    {
+        Waits = KnightshopperIpc.WaitReason,
+    };
 
     private bool DrawKnightshopperProgress()
     {

@@ -1,4 +1,6 @@
 using Dalamud.Plugin.Ipc;
+using RelicTracker.Resources;
+using RelicTracker.Resources.Integrations;
 
 namespace RelicTracker.IPC;
 
@@ -9,6 +11,8 @@ internal static class IpcGate
     public static bool IsInstalled(string internalName) => Svc.PluginInterface.InstalledPlugins.Any(plugin => plugin.InternalName == internalName);
 
     public static bool IsLoaded(string internalName) => Svc.PluginInterface.InstalledPlugins.Any(plugin => plugin.InternalName == internalName && plugin.IsLoaded);
+
+    public static string? Waiting(string plugin, bool busy) => busy ? Loc.Format(IntegrationsStrings.WaitingForPlugin, plugin) : null;
 
     // A call through EzIPC returns an empty answer when the other plugin doesn't offer it; this tells the two apart.
     public static bool HasFunction(string name) =>

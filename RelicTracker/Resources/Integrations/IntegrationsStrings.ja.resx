@@ -219,4 +219,7 @@
   <data name="NoSpotNearNpc" xml:space="preserve">
     <value>NPCの近くに立てる場所が見つかりませんでした。</value>
   </data>
+  <data name="WaitingForPlugin" xml:space="preserve">
+    <value>{0}の処理が終わるのを待っています</value>
+  </data>
 </root>

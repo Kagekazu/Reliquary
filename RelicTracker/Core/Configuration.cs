@@ -69,6 +69,8 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool HidePhyseosRelics { get; set; }
 
+    public bool ShowInItemMenu { get; set; } = true;
+
     public bool HideOtherJobs { get; set; }
 
     public bool ShowRunnerTargets { get; set; }
