@@ -63,11 +63,11 @@ public class BagCleanupTests
         }
     }
 
-    private void Idle(bool ended = false)
+    private void Idle()
     {
         for (var tick = 0; tick < 200; tick++)
         {
-            cleanup.Update(false, ended);
+            cleanup.Update(false);
             now += 100;
         }
     }
@@ -255,19 +255,36 @@ public class BagCleanupTests
     }
 
     [Fact]
-    public void AFinishedRunStillClearsItsJunkButAStoppedOneDoesnt()
+    public void AFinishedOrStoppedRunClearsItsJunkButAFailedOneDoesnt()
     {
         Run(1);
         Loot(0, 2, Shell);
         Run();
+        Idle();
+        Assert.Equal(2, bags.Held.Count);
+
+        cleanup.Tidy();
+        Idle();
+        Assert.Empty(bags.Held);
+        Assert.Equal([(Shell, 2)], reported);
+    }
+
+    [Fact]
+    public void StoppedInAFightItClearsJunkAfterTheFightButNotWhatThePlayerGets()
+    {
+        Run(1);
+        Loot(0, 2, Shell);
+        bags.InCombat = true;
+        Run(1);
         cleanup.Tidy();
         Idle();
         Assert.Equal(2, bags.Held.Count);
 
-        Run(1);
-        cleanup.Tidy();
-        Idle(ended: true);
-        Assert.Empty(bags.Held);
+        bags.Fill(2, 3, Hide);
+        Idle();
+        bags.InCombat = false;
+        Idle();
+        Assert.Equal([2], bags.Held.Keys);
         Assert.Equal([(Shell, 2)], reported);
     }
 

@@ -58,8 +58,8 @@ Along the way, Reliquary also:
 - farms tomestones with AutoDuty and Duty Support when you're short
 - repairs your gear, with your own dark matter or at the nearest repair NPC
 - skips the treasure chests in dungeons, so they don't fill your bags
-- discards the crafting materials its fights bring in, after every book and step and when your bags are nearly full, if you turn that on
-- looks for every open FATE of an Animus book before each of its dungeons and leves
+- discards the crafting materials its fights bring in, after every book and step, when you press Stop and when your bags are nearly full, if you turn that on
+- does an Animus book zone by zone to save teleports: the hunts, the leve and the FATE in one place before it moves on, then the dungeons
 - looks for FATEs on other worlds when none is up on yours, for drops such as Atma and for the last FATEs of an Animus book, if you turn that on
 
 Questionable has a **Continue with Reliquary** button on relic quests that need something Reliquary can get. Reliquary then does that stage, quests included.

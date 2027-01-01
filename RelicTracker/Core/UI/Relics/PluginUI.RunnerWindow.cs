@@ -66,8 +66,7 @@ public sealed partial class PluginUI
     {
         if (Widgets.DangerButton(RelicsStrings.RunnerStop + "##runner_stop"))
         {
-            chainLine = null;
-            stepRunner.Stop();
+            StopRun();
         }
 
         Widgets.Tooltip(RelicsStrings.RunnerStopTooltip);

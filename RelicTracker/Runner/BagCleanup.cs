@@ -45,9 +45,8 @@ public sealed class BagCleanup(IBagWorld world, Func<long> clockMs, Func<bool> e
 
     public void Tidy() => tidying = true;
 
-    public void Update(bool running, bool ended = false)
+    public void Update(bool running)
     {
-        tidying &= running || ended;
         if (!running && counts is null)
         {
             tidying = false;

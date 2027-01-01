@@ -890,19 +890,10 @@ public class FateFarmTests
     }
 
     [Fact]
-    public void ChecksAreDueEveryTenMinutesAndAgainForANewBook()
+    public void ABookGoesZoneByZoneFromWhereYouAreThenTheZonesWithAFate()
     {
-        var checks = new BookFateChecks();
-        checks.OnBook(1);
-        Assert.True(checks.Due(0));
-
-        checks.Checked(0);
-        checks.OnBook(1);
-        Assert.False(checks.Due(BookFateChecks.EveryMs - 1));
-        Assert.True(checks.Due(BookFateChecks.EveryMs));
-
-        checks.OnBook(2);
-        Assert.True(checks.Due(1));
+        Assert.Equal([137u, 155u, 180u, 156u, 138u], BookFateChecks.ZoneOrder(137, [156, 155, 138, 156, 137], [155, 180]));
+        Assert.Equal([155u, 180u, 156u], BookFateChecks.ZoneOrder(132, [156], [155, 180]));
     }
 
     [Fact]
@@ -963,35 +954,39 @@ public class FateFarmTests
     }
 
     [Fact]
-    public void ASkippedCheckKeepsTheClockAndALongCheckStillSucceeds()
+    public void ABookChecksAZoneOnceUnlessTheCheckWasStopped()
     {
         var checks = new BookFateChecks();
-        checks.Checked(0);
-        var world = new FakeWorld { Territory = 134 };
-        StepAction Check(bool always) => checks.CheckAction("check", () => now, always, () => false,
-            () => new FateFarm(world, () => now, () => [134], () => false, [7], checkMs: BookFateChecks.LookMs), _ => "failed", _ => null);
-
-        now = 5 * 60_000;
+        checks.OnBook(1);
+        var world = new FakeWorld { Territory = 134, FateList = [Fate(7, 10)], CurrentFate = 7 };
         var runner = new StepRunner(() => now);
-        runner.Start("round", [Check(false)], []);
-        RunSteps(runner, 1_000);
-        Assert.Null(runner.FailedAction);
-        Assert.True(checks.Due(BookFateChecks.EveryMs));
+        void Check(uint zone, long ms)
+        {
+            world.Territory = zone;
+            runner.Start("round", [checks.CheckAction("check", zone, () => false,
+                () => new FateFarm(world, () => now, () => [zone], () => false, [7], checkMs: BookFateChecks.LookMs), _ => "failed", _ => null)], []);
+            RunSteps(runner, ms);
+        }
 
-        now = BookFateChecks.EveryMs;
-        (world.FateList, world.CurrentFate) = ([Fate(7, 10)], 7);
-        runner.Start("round", [Check(false)], []);
-        RunSteps(runner, BookFateChecks.EveryMs + 60_000);
+        Check(134, BookFateChecks.LookMs * 3);
         Assert.True(runner.IsRunning);
-
         (world.FateList, world.CurrentFate) = ([], 0);
         RunSteps(runner, BookFateChecks.LookMs + 10_000);
         Assert.False(runner.IsRunning);
         Assert.Null(runner.FailedAction);
-        Assert.False(checks.Due(now));
 
-        runner.Start("round", [Check(true)], []);
-        RunSteps(runner, 10_000);
+        checks.OnBook(1);
+        Check(134, 1_000);
+        Assert.False(runner.IsRunning);
+
+        Check(135, 10_000);
+        Assert.True(runner.IsRunning);
+        runner.Stop();
+        Check(135, 10_000);
+        Assert.True(runner.IsRunning);
+
+        checks.OnBook(2);
+        Check(134, 10_000);
         Assert.True(runner.IsRunning);
     }
 

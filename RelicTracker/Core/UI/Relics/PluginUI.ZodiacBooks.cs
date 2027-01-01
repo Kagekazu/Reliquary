@@ -188,15 +188,10 @@ public sealed partial class PluginUI
         bool FatesDone() => ZodiacProgress.CurrentBook() is not { } now || book.Fates.Select((_, index) => index).All(now.FateDone);
         var fatesRun = fates.Count > 0 && BossModIpc.IsReady && MappingTheRealmIpc.IsReady;
         var fateZones = BookFateZones(fates);
-        var otherWork = false;
-        void AddFateCheck(bool always)
-        {
-            if (fatesRun)
-            {
-                actions.Add(BookFatesCheck(fates, FatesDone, checks, always));
-            }
-        }
+        Dictionary<uint, List<StepAction>> zoneSteps = [];
+        List<StepAction> StepsIn(uint zone) => zoneSteps.TryGetValue(zone, out var steps) ? steps : zoneSteps[zone] = [];
 
+        List<StepAction> duties = [];
         HashSet<uint> runBefore = [];
         HashSet<uint> unpaid = [];
         for (var index = 0; index < book.Dungeons.Count; index++)
@@ -215,17 +210,15 @@ public sealed partial class PluginUI
                 continue;
             }
 
-            PlanZodiacQuest(dungeon.Content, runBefore, actions, unpaid);
+            PlanZodiacQuest(dungeon.Content, runBefore, duties, unpaid);
             runBefore.Add(dungeon.Content);
-            AddFateCheck(always: true);
-            actions.AddRange(duty);
-            otherWork = true;
+            duties.AddRange(duty);
         }
 
+        var hunting = false;
         var huntsReady = PlanHuntSettings(manual);
         var kills = book.Kills.Select((kill, slot) => (Kill: kill, Slot: slot, Zone: kill.Territories.FirstOrDefault(fateZones.Contains, kill.Territories[0])))
-            .Where(hunt => hunt.Kill.Count > current.KillsBySlot[hunt.Slot])
-            .OrderBy(hunt => !fateZones.Contains(hunt.Zone));
+            .Where(hunt => hunt.Kill.Count > current.KillsBySlot[hunt.Slot]);
         foreach (var (kill, slot, zone) in kills)
         {
             objectivesLeft = true;
@@ -241,11 +234,11 @@ public sealed partial class PluginUI
                 continue;
             }
 
-            AddFateCheck(always: false);
-            AddRepair(actions);
-            actions.Add(TravelAction(zone, () => ZodiacProgress.CurrentBook() is not { } now || now.KillsBySlot[slot] >= kill.Count));
-            actions.Add(BookHuntAction(kill, slot, fatesRun ? fates : [], FatesDone));
-            otherWork = true;
+            var steps = StepsIn(zone);
+            AddRepair(steps);
+            steps.Add(TravelAction(zone, () => ZodiacProgress.CurrentBook() is not { } now || now.KillsBySlot[slot] >= kill.Count));
+            steps.Add(BookHuntAction(kill, slot, fatesRun ? fates : [], FatesDone));
+            hunting = true;
         }
 
         if (fates.Count > 0)
@@ -300,14 +293,13 @@ public sealed partial class PluginUI
                 if (MappingTheRealmIpc.IsReady
                     && LeveAction(leve.Leve, () => ZodiacProgress.CurrentBook()?.LeveDone(bit) != false, manual) is { } step)
                 {
-                    AddFateCheck(always: true);
-                    AddRepair(actions);
-                    actions.Add(step);
+                    var steps = StepsIn(leve.Territory);
+                    AddRepair(steps);
+                    steps.Add(step);
                     allowances -= held ? 0 : 1;
                     journalRoom -= held ? 0 : 1;
                     if (GameLeveBoard.CanDo(leve.Leve) && BossModIpc.IsReady)
                     {
-                        otherWork = true;
                         continue;
                     }
                 }
@@ -316,9 +308,23 @@ public sealed partial class PluginUI
             }
         }
 
+        foreach (var zone in BookFateChecks.ZoneOrder(Svc.ClientState.TerritoryType, zoneSteps.Keys, fateZones))
+        {
+            actions.AddRange(StepsIn(zone));
+            if (fatesRun && fateZones.Contains(zone) && (hunting || duties.Count > 0))
+            {
+                actions.Add(BookFatesCheck(fates, zone, checks));
+            }
+        }
+
+        actions.AddRange(duties);
         if (fatesRun)
         {
-            actions.Add(otherWork ? BookFatesCheck(fates, FatesDone, checks, always: false) : BookFatesAction(fates, FatesDone));
+            // A hunt can end short of its count; its last kills come before the long wait for FATEs.
+            if (!hunting)
+            {
+                actions.Add(BookFatesAction(fates, FatesDone));
+            }
         }
         else
         {
@@ -407,17 +413,18 @@ public sealed partial class PluginUI
 
     private static ushort[] LeadIns(IReadOnlyCollection<ushort> wanted) => [.. FateChains.Where(chain => wanted.Contains(chain.Value)).Select(chain => chain.Key)];
 
-    private StepAction BookFatesCheck(List<BookFate> fates, Func<bool> done, BookFateChecks checks, bool always)
+    private StepAction BookFatesCheck(List<BookFate> fates, uint zone, BookFateChecks checks)
     {
         var world = new GameFateWorld(catalog.Farming!.EscortRule, Gear);
+        List<BookFate> Open() => [.. OpenBookFates(fates).Where(fate => fate.Territory == zone)];
+        bool Done() => Open().Count == 0;
         return checks.CheckAction(
             RelicsStrings.RunnerBookFates,
-            () => Environment.TickCount64,
-            always,
-            done,
-            () => new FateFarm(world, MappingTheRealmIpc.TripClock, () => BookFateZones(fates), done, WorthDoing(fates), RunnerLog, BookFateChecks.LookMs, LeadIns(Listed(fates))),
+            zone,
+            Done,
+            () => new FateFarm(world, MappingTheRealmIpc.TripClock, () => BookFateZones(Open()), Done, WorthDoing(Open()), RunnerLog, BookFateChecks.LookMs, LeadIns(Listed(Open()))),
             FarmFailureText,
-            farm => BookFateStatus(fates, farm, RelicsStrings.FarmWaitingMovingOn));
+            farm => BookFateStatus(Open(), farm, RelicsStrings.FarmWaitingMovingOn));
     }
 
     private StepAction BookFatesAction(List<BookFate> fates, Func<bool> done)
@@ -429,7 +436,7 @@ public sealed partial class PluginUI
             done,
             FateFarm.BookQuietMs,
             FateWorldTour.LookMs,
-            (zones, checkMs) => new(world, MappingTheRealmIpc.TripClock, zones, only: WorthDoing(fates), log: RunnerLog, checkMs: checkMs, leadIns: LeadIns(Listed(fates))),
+            (zones, checkMs) => new(world, MappingTheRealmIpc.TripClock, zones, only: WorthDoing(OpenBookFates(fates)), log: RunnerLog, checkMs: checkMs, leadIns: LeadIns(Listed(OpenBookFates(fates)))),
             (farm, _, waiting) => BookFateStatus(fates, farm, waiting));
     }
 

@@ -45,7 +45,7 @@ public sealed partial class PluginUI
 
         YesAlreadyPause.Set(stepRunner.IsRunning || chainLine is not null || _leavingBell is { Finished: false });
         var wasRunning = stepRunner.IsRunning;
-        JunkCleanup.Update(wasRunning || chainLine is not null, stepRunner.Finished);
+        JunkCleanup.Update(wasRunning || chainLine is not null);
         stepRunner.Update();
         if (wasRunning && stepRunner.Finished)
         {
@@ -68,6 +68,13 @@ public sealed partial class PluginUI
             lastSave = Environment.TickCount64;
             config.PersistIfDirty();
         }
+    }
+
+    public void StopRun()
+    {
+        chainLine = null;
+        stepRunner.Stop();
+        JunkCleanup.Tidy();
     }
 
     public void StopStepRunner()

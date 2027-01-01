@@ -182,7 +182,7 @@ public sealed class RelicTrackerPlugin(IDalamudPluginInterface pluginInterface) 
         (string.Empty, () => SetupStrings.CommandOpen, ToggleUi),
         ("setup", () => SetupStrings.CommandSetup, OpenSetup),
         ("alexandrite", () => PluginUI.AlexandriteHelp, () => pluginUi!.FarmAlexandrite(PluginUI.AlexandritePerWeapon)),
-        ("stop", () => SetupStrings.CommandStop, () => pluginUi!.StopStepRunner()),
+        ("stop", () => SetupStrings.CommandStop, () => pluginUi!.StopRun()),
         ("help", () => SetupStrings.CommandHelp, PrintCommands),
     ];
 
