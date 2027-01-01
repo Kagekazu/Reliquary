@@ -36,12 +36,13 @@ public sealed partial class PluginUI
                && (GetOnCharacterItemCount(aged) > 0 || (config.AgedPartsGil >= AgedParts.Price && KnightshopperIpc.IsReady && SoldForGil(aged)));
     }
 
+    private int agedGilSpent;
+
     private StepAction DesynthAction(IReadOnlyList<CraftPlan.Material> parts)
     {
         DesynthPart[] wanted = [.. parts.Select(part => new DesynthPart(AgedParts.Sources[part.ItemId], part.ItemId, part.Total))];
         int Missing(DesynthPart part) => Math.Max(0, part.Wanted - (int)GetOnCharacterItemCount(part.Part));
         bool Done() => wanted.All(part => Missing(part) == 0);
-        var spent = 0;
         var rounds = 0;
 
         (List<StepAction> Actions, List<ManualStep> Manual) Plan()
@@ -53,7 +54,7 @@ public sealed partial class PluginUI
                 return ([DesynthesizeAction(open)], []);
             }
 
-            var buy = AgedParts.Purchases([.. open.Select(part => (part.Aged, Missing(part)))], config.AgedPartsGil - spent);
+            var buy = AgedParts.Purchases([.. open.Select(part => (part.Aged, Missing(part)))], config.AgedPartsGil - agedGilSpent);
             if (buy.Count == 0)
             {
                 return ([], [Loc.Format(RelicsStrings.AgedPartsLimit, config.AgedPartsGil, string.Join(", ", open.Select(part => $"{Missing(part):N0} × {ItemDisplayNames.Resolve(part.Part)}")))]);
@@ -66,17 +67,13 @@ public sealed partial class PluginUI
                 () => targets,
                 () => targets.All(target => GetOnCharacterItemCount(target.ItemId) >= target.Quantity)) with
             {
-                Finished = () => spent += buy.Values.Sum() * AgedParts.Price,
+                Finished = () => agedGilSpent += buy.Values.Sum() * AgedParts.Price,
             }], []);
         }
 
         return RunAction(
             Loc.Format(RelicsStrings.RunnerDesynth, string.Join(", ", parts.Select(MaterialText))),
-            () =>
-            {
-                spent = 0;
-                return new ProgressLoop(() => Environment.TickCount64, Done, () => rounds, Plan);
-            },
+            () => new ProgressLoop(() => Environment.TickCount64, Done, () => rounds, Plan),
             Done,
             LoopOutcome,
             loop => loop.CurrentLabel);

@@ -26,8 +26,6 @@ public sealed class RelicLine
 
     public uint Duty { get; set; }
 
-    public int TypeOrder { get; set; }
-
     public string StepName(int tierIndex) =>
         tierIndex >= 0 && tierIndex < Steps.Count ? Steps[tierIndex] : Resources.Loc.Format(Resources.Relics.RelicsStrings.StepNumber, tierIndex + 1);
 

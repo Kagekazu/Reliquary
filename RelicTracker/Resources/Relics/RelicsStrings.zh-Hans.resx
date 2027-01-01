@@ -486,9 +486,6 @@
   <data name="ZodiacNeedPoetics" xml:space="preserve">
     <value>下一本书需要 100 诗学神典石。</value>
   </data>
-  <data name="ZodiacOpenFinishedBook" xml:space="preserve">
-    <value>从重要物品中打开{0}来完成它。</value>
-  </data>
   <data name="ZodiacBookDungeonManual" xml:space="preserve">
     <value>{0}：AutoDuty 没有该迷宫的路线，或你没有高出 20 级且该迷宫不支持剧情辅助器。</value>
   </data>

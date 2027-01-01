@@ -138,14 +138,9 @@ public sealed partial class PluginUI
 
     private void JobsTick(RelicLine line, JobRounds jobs)
     {
+        var lastFailed = chainLastTier is not null && stepRunner.FailedAction is not null;
         if (chainLastTier is not null)
         {
-            if (stepRunner.FailedAction is not null)
-            {
-                chainLine = null;
-                return;
-            }
-
             jobs.AddLeft(GameText.Job(line.JobList[chainSlot]),
                 stepRunner.Manual.Skip(chainManual.Count).Where(entry => entry.Kind != ManualKind.TurnInAfterMaterials).Select(entry => entry.Text));
         }
@@ -154,7 +149,7 @@ public sealed partial class PluginUI
         chainManual.AddRange(jobs.Left.Select(text => new ManualStep(text)));
         InvalidateOwnershipCache();
         var tier = line.Steps.IndexOf(jobs.Stage);
-        if (jobs.Next(slot => IsOnStage(line, slot, tier)) is { } next)
+        if (jobs.Next(lastFailed, slot => IsOnStage(line, slot, tier)) is { } next)
         {
             chainSlot = next;
             StartStage(line, jobs.Stage, next, withTurnIn: true,
@@ -164,6 +159,11 @@ public sealed partial class PluginUI
         }
 
         chainLine = null;
+        if (lastFailed)
+        {
+            return;
+        }
+
         stepRunnerTitle = Loc.Format(chainManual.Count == 0 ? RelicsStrings.ChainFinished : RelicsStrings.ChainBlocked, GameText.Name(jobs.Stage));
         StartRun($"{line.CollectType}|{jobs.Stage}|jobs", [], [.. chainManual]);
     }
@@ -177,6 +177,7 @@ public sealed partial class PluginUI
         {
             travelFreeUntil = Environment.TickCount64 + FirstTripMs;
             Gear.TryAgain();
+            agedGilSpent = 0;
         }
 
         stepRunner.Start(key, actions, manual);

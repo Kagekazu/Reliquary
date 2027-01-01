@@ -485,9 +485,6 @@ If a stage needs something only you can do, it prepares the later stages (their 
   <data name="ZodiacNeedPoetics" xml:space="preserve">
     <value>You need 100 Allagan tomestones of poetics for the next book.</value>
   </data>
-  <data name="ZodiacOpenFinishedBook" xml:space="preserve">
-    <value>Open {0} from your Key Items to finish it.</value>
-  </data>
   <data name="ZodiacBookDungeonManual" xml:space="preserve">
     <value>{0}: AutoDuty has no path for it, or you are not 20 levels above it and it has no Duty Support.</value>
   </data>

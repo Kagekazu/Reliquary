@@ -1,0 +1,29 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        run: |
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive dalamud.zip .dalamud
+
+      - name: Build and test
+        run: dotnet test RelicTracker.Tests/RelicTracker.Tests.csproj -c Release -p:Platform=x64 -p:DalamudLibPath=${{ github.workspace }}/.dalamud/

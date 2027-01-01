@@ -21,7 +21,6 @@ public sealed partial class PluginUI
     private const int OccultLevel = 100;
     private const ushort MainHand = 0;
     private const ushort OffHand = 1;
-    private const ushort SoulCrystal = 13;
     private const uint ShieldCategory = 11;
     private static readonly uint[] RepairQuestions =
     [

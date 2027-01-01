@@ -489,9 +489,6 @@ Si un stade demande quelque chose que vous seul pouvez faire, il prépare les st
   <data name="ZodiacNeedPoetics" xml:space="preserve">
     <value>Il vous faut 100 mémoquartz allagois poétiques pour le livre suivant.</value>
   </data>
-  <data name="ZodiacOpenFinishedBook" xml:space="preserve">
-    <value>Ouvrez {0} depuis vos objets-clefs pour le terminer.</value>
-  </data>
   <data name="ZodiacBookDungeonManual" xml:space="preserve">
     <value>{0} : AutoDuty n'a pas de chemin pour ce donjon, ou vous n'avez pas 20 niveaux de plus et il n'a pas de renforts.</value>
   </data>

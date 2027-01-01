@@ -489,9 +489,6 @@
   <data name="ZodiacNeedPoetics" xml:space="preserve">
     <value>次の文書にはアラガントームストーン:詩学が100必要です。</value>
   </data>
-  <data name="ZodiacOpenFinishedBook" xml:space="preserve">
-    <value>イベントアイテムから{0}を開いて達成してください。</value>
-  </data>
   <data name="ZodiacBookDungeonManual" xml:space="preserve">
     <value>{0}: AutoDutyにパスがないか、20レベル以上高くなく、コンテンツサポーターにも対応していません。</value>
   </data>

@@ -486,9 +486,6 @@ Braucht eine Stufe etwas, das nur du erledigen kannst, bereitet es die späteren
   <data name="ZodiacNeedPoetics" xml:space="preserve">
     <value>Für die nächste Tafel brauchst du 100 Allagische Steine der Poesie.</value>
   </data>
-  <data name="ZodiacOpenFinishedBook" xml:space="preserve">
-    <value>Öffne {0} in deinen Schlüsselgegenständen, um sie abzuschließen.</value>
-  </data>
   <data name="ZodiacBookDungeonManual" xml:space="preserve">
     <value>{0}: AutoDuty hat keinen Pfad dafür, oder du bist nicht 20 Stufen darüber und es gibt keine Inhaltshelfer.</value>
   </data>

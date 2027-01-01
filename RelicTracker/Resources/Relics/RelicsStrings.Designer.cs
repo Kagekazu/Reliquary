@@ -1809,12 +1809,6 @@ namespace RelicTracker.Resources.Relics {
             }
         }
 
-        internal static string ZodiacOpenFinishedBook {
-            get {
-                return ResourceManager.GetString("ZodiacOpenFinishedBook", resourceCulture);
-            }
-        }
-
         internal static string ZodiacProgressHeader {
             get {
                 return ResourceManager.GetString("ZodiacProgressHeader", resourceCulture);

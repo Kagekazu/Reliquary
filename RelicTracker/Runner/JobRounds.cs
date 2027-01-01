@@ -16,9 +16,9 @@ public sealed class JobRounds(string stage, IReadOnlyList<int> slots, string? sk
         .. left.GroupBy(entry => entry.Task, entry => entry.Job).Select(jobs => $"{string.Join(", ", jobs.Distinct())}: {jobs.Key}"),
     ];
 
-    public int? Next(Func<int, bool> onStage)
+    public int? Next(bool lastFailed, Func<int, bool> onStage)
     {
-        while (Number < slots.Count)
+        while (!lastFailed && Number < slots.Count)
         {
             var slot = slots[Number++];
             if (onStage(slot))

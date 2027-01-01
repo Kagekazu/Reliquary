@@ -9,10 +9,18 @@ public class JobRoundsTests
     public void RunsTheJobsInOrderAndSkipsOnesThatLeftTheStage()
     {
         var rounds = new JobRounds("Hyperconductive", [1, 2, 5], null);
-        Assert.Equal((1, 1), (rounds.Next(_ => true), rounds.Number));
-        Assert.Equal((5, 3), (rounds.Next(slot => slot != 2), rounds.Number));
-        Assert.Null(rounds.Next(_ => true));
+        Assert.Equal((1, 1), (rounds.Next(false, _ => true), rounds.Number));
+        Assert.Equal((5, 3), (rounds.Next(false, slot => slot != 2), rounds.Number));
+        Assert.Null(rounds.Next(false, _ => true));
         Assert.Empty(rounds.Left);
+    }
+
+    [Fact]
+    public void AFailedStepStopsTheRunBeforeTheNextJob()
+    {
+        var rounds = new JobRounds("Hyperconductive", [1, 2], null);
+        Assert.Equal(1, rounds.Next(false, _ => true));
+        Assert.Null(rounds.Next(true, _ => true));
     }
 
     [Fact]
