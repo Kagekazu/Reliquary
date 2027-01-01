@@ -96,18 +96,18 @@ internal static class MappingTheRealmIpc
         _spotWalk = new();
         var token = _spotWalk.Token;
         return OnFramework(() => StandingSpot.Walk(
-            () => Started(seen is { } position ? PathToArea(territoryId, position, StandingSpot.LookRange, true, Queued)
-                : PathToInteractableById(territoryId, dataId, StandingSpot.LookRange, Queued)),
+            () => Started(seen is { } position ? PathToArea(territoryId, position, StandingSpot.ApproachRange, true, Queued)
+                : PathToInteractableById(territoryId, dataId, StandingSpot.ApproachRange, Queued)),
             () => GetMeshStatus() is { IsBuilding: true, GroundReady: false },
             spots,
-            spot => HasPath(spot, token),
-            spot => Started(PathToArea(territoryId, spot, StandingSpot.Reach, true, Queued with { StayInZone = true, LandAndDismount = true })),
+            spot => LengthTo(spot, token),
+            spot => Started(PathToArea(territoryId, spot, StandingSpot.Reach, true, Queued with { ReplaceOwnRoute = true, StayInZone = true, LandAndDismount = true })),
             IntegrationsStrings.NoSpotNearNpc, token));
     }
 
-    private static Task<bool> HasPath(Vector3 spot, CancellationToken token) => Here() is { } here
-        ? StandingSpot.HasPath(fly => CalculatePath(here, spot, fly, token) ?? Task.FromResult<Vector3[]>([]), spot, CanFly())
-        : Task.FromResult(false);
+    private static Task<float?> LengthTo(Vector3 spot, CancellationToken token) => Here() is { } here
+        ? StandingSpot.LengthTo(fly => CalculatePath(here, spot, fly, token) ?? Task.FromResult<Vector3[]>([]), here, spot, CanFly())
+        : Task.FromResult<float?>(null);
 
     private static Task Started(Task? route) =>
         route ?? Task.FromException(new InvalidOperationException(IntegrationsStrings.MappingTheRealmDidntStartTheRoute));
@@ -260,6 +260,7 @@ internal static class MappingTheRealmIpc
     internal sealed record MovementOptions
     {
         public bool? QueueIfBusy { get; init; }
+        public bool? ReplaceOwnRoute { get; init; }
         public bool? StayInZone { get; init; }
         public bool? LandAndDismount { get; init; }
         public string? Profile { get; init; }

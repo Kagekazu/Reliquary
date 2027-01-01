@@ -83,7 +83,7 @@ public class StandingSpotTests
     public async Task AWalkWithoutAReachableSpotFailsInsteadOfStandingOnTheNpc()
     {
         List<Vector3> stood = [];
-        Task Walk(IEnumerable<Vector3> spots) => StandingSpot.Walk(() => Task.CompletedTask, () => false, () => spots, _ => Task.FromResult(false), spot =>
+        Task Walk(IEnumerable<Vector3> spots) => StandingSpot.Walk(() => Task.CompletedTask, () => false, () => spots, _ => Task.FromResult<float?>(null), spot =>
         {
             stood.Add(spot);
             return Task.CompletedTask;
@@ -99,13 +99,13 @@ public class StandingSpotTests
     {
         var looks = 0;
         List<Vector3> stood = [];
-        await StandingSpot.Walk(() => Task.CompletedTask, () => looks < 2, () => ++looks < 3 ? [] : [Npc], _ => Task.FromResult(true), spot =>
+        await StandingSpot.Walk(() => Task.CompletedTask, () => looks < 4, () => ++looks < 5 ? [] : [Npc], _ => Task.FromResult<float?>(1), spot =>
         {
             stood.Add(spot);
             return Task.CompletedTask;
-        }, "no spot", CancellationToken.None, lookMs: 400);
+        }, "no spot", CancellationToken.None, lookMs: 150);
 
-        Assert.Equal((3, 1), (looks, stood.Count));
+        Assert.Equal((5, 1), (looks, stood.Count));
     }
 
     [Fact]
@@ -115,10 +115,10 @@ public class StandingSpotTests
         await StandingSpot.Walk(() => Task.CompletedTask, () => false, () => [Npc, Npc + new Vector3(0.5f, 0, 0), Player], spot =>
         {
             asked.Add(spot);
-            return Task.FromResult(spot == Player);
+            return Task.FromResult<float?>(spot == Player ? 1 : null);
         }, _ => Task.CompletedTask, "no spot", CancellationToken.None);
 
-        Assert.Equal([Npc, Player], asked);
+        Assert.Equal([Npc, Npc, Player], asked);
     }
 
     [Theory]
@@ -131,7 +131,102 @@ public class StandingSpotTests
     {
         Task<Vector3[]> Path(bool fly) => Task.FromResult<Vector3[]>([Player, Npc + new Vector3(fly ? flightEndsShort : walkEndsShort, 0, 0)]);
 
-        Assert.Equal(reachable, await StandingSpot.HasPath(Path, Npc, canFly));
-        Assert.False(await StandingSpot.HasPath(_ => Task.FromResult<Vector3[]>([]), Npc, canFly));
+        Assert.Equal(reachable, await StandingSpot.LengthTo(Path, Player, Npc, canFly) != null);
+        Assert.Null(await StandingSpot.LengthTo(_ => Task.FromResult<Vector3[]>([]), Player, Npc, canFly));
+    }
+
+    [Fact]
+    public async Task ASpotNearbyIsOneTrip()
+    {
+        List<Vector3> stood = [];
+        await StandingSpot.Walk(() => throw new InvalidOperationException("first trip"), () => false, () => [Npc], _ => Task.FromResult<float?>(20), spot =>
+        {
+            stood.Add(spot);
+            return Task.CompletedTask;
+        }, "no spot", CancellationToken.None);
+        Assert.Equal([Npc], stood);
+    }
+
+    [Fact]
+    public async Task ASpotSeenOnTheWayReplacesTheFirstTrip()
+    {
+        TaskCompletionSource first = new();
+        var looks = 0;
+        List<Vector3> stood = [];
+        await StandingSpot.Walk(() => first.Task, () => false, () => ++looks < 3 ? [] : [Npc], _ => Task.FromResult<float?>(20), spot =>
+        {
+            stood.Add(spot);
+            return Task.CompletedTask;
+        }, "no spot", CancellationToken.None);
+        Assert.Equal([Npc], stood);
+        Assert.False(first.Task.IsCompleted);
+    }
+
+    [Fact]
+    public async Task ALongWayRoundOnlyCountsAfterTheFirstTrip()
+    {
+        TaskCompletionSource first = new();
+        var checks = 0;
+        var checksAtTheSpot = 0;
+        await StandingSpot.Walk(() => first.Task, () => false, () => [Npc], _ =>
+        {
+            if (++checks == 3)
+            {
+                first.SetResult();
+            }
+
+            return Task.FromResult<float?>(61);
+        }, _ =>
+        {
+            checksAtTheSpot = checks;
+            return Task.CompletedTask;
+        }, "no spot", CancellationToken.None);
+        Assert.Equal(4, checksAtTheSpot);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ATripThatIsStoppedOrFailsDuringACheckIsNotReplaced(bool stopped)
+    {
+        TaskCompletionSource first = new();
+        var checks = 0;
+        var stood = false;
+        var walk = StandingSpot.Walk(() => first.Task, () => false, () => [Npc], _ =>
+        {
+            if (++checks == 1)
+            {
+                return Task.FromResult<float?>(61);
+            }
+
+            if (stopped)
+            {
+                first.SetCanceled();
+            }
+            else
+            {
+                first.SetException(new InvalidOperationException("no way there"));
+            }
+
+            return Task.FromResult<float?>(20);
+        }, _ =>
+        {
+            stood = true;
+            return Task.CompletedTask;
+        }, "no spot", CancellationToken.None);
+        var end = await Assert.ThrowsAnyAsync<Exception>(() => walk);
+        Assert.Equal((stopped, false), (end is OperationCanceledException, stood));
+        Assert.Equal(!stopped, end.Message == "no way there");
+    }
+
+    [Theory]
+    [InlineData(50f, 10f, true, 50f)]
+    [InlineData(100f, 30f, true, 30f)]
+    [InlineData(100f, 30f, false, 100f)]
+    public async Task AFlightOnlyCountsWhenTheWalkIsLong(float walk, float flight, bool canFly, float expected)
+    {
+        Task<Vector3[]> Path(bool fly) => Task.FromResult<Vector3[]>([Npc + new Vector3(0, fly ? flight / 2 : walk / 2, 0), Npc]);
+
+        Assert.Equal(expected, (await StandingSpot.LengthTo(Path, Npc, Npc, canFly))!.Value, 0.01f);
     }
 }

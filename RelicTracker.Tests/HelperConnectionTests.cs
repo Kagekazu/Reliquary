@@ -379,14 +379,15 @@ public class HelperConnectionTests
     }
 
     [Theory]
-    [InlineData(true, 0, 3, new[] { 2f }, null)]
-    [InlineData(true, 4, 3, new[] { 6f }, null)]
-    [InlineData(false, 0, 3, new float[0], "no way there")]
-    public void AnNpcTripEndsOnTheFirstRandomSpotThatCanBeReached(bool arrives, int blocked, int offered, float[] walks, string? error)
+    [InlineData(true, 0, 3, new float[0], new[] { 2f }, null)]
+    [InlineData(true, 4, 3, new[] { 15f }, new[] { 6f }, null)]
+    [InlineData(false, 9, 3, new[] { 15f }, new float[0], "no way there")]
+    public async Task AnNpcTripEndsOnTheFirstRandomSpotThatCanBeReached(bool arrives, int blocked, int offered, float[] firstTrips, float[] walks, string? error)
     {
         List<float> approaches = [];
         List<Vector3> spots = [];
         List<bool?> queued = [];
+        List<bool?> replaces = [];
         Offer("MappingTheRealm.ApiVersion", () => 1);
         Offer("MappingTheRealm.StopAsync", () => Task.CompletedTask);
         Offer("MappingTheRealm.PathToInteractableById", (uint _, uint _, float range, MappingTheRealmIpc.MovementOptions? option) =>
@@ -400,16 +401,19 @@ public class HelperConnectionTests
         {
             spots.Add(spot);
             queued.Add(option?.QueueIfBusy);
+            replaces.Add(option?.ReplaceOwnRoute);
             return Task.CompletedTask;
         });
         var (zone, here, framework) = (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework);
-        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework) = (() => 1, () => new Vector3(-10, 0, 0), work => work());
+        Task? trip = null;
+        (MappingTheRealmIpc.Zone, MappingTheRealmIpc.Here, MappingTheRealmIpc.OnFramework) = (() => 1, () => new Vector3(-10, 0, 0), work => trip = work());
         try
         {
             Assert.True(MappingTheRealmIpc.TryTravelToNpc(1, 5, null, () => Enumerable.Range(1, offered).Select(x => new Vector3(x * 2, 0, 0)), out _));
-            Assert.Equal([15f], approaches);
+            await Task.WhenAny(trip!);
+            Assert.Equal(firstTrips, approaches);
             Assert.Equal(walks, spots.Select(spot => spot.X));
-            Assert.All(queued, one => Assert.True(one));
+            Assert.All(queued.Concat(replaces), one => Assert.True(one));
             Assert.Equal((false, error), (MappingTheRealmIpc.IsTravelling(), MappingTheRealmIpc.RouteError()));
         }
         finally
