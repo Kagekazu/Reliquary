@@ -107,6 +107,8 @@ public class BundledDataTests
     [Theory]
     [InlineData(9540u, 65892u)] // Sacred Spring Water: Wherefore Art Thou, Zodiac
     [InlineData(7885u, 0u)] // Superior Enchanted Ink
+    [InlineData(5436u, 66857u)] // Aldgoat Horn: How Low Can You Go, a lock on the whole shop
+    [InlineData(29661u, 69384u)] // Oddly Specific Petrified Log: Mislaid Plans, a lock on the whole shop
     public void ShopMaterialsNameTheQuestThatUnlocksThem(uint item, uint quest)
     {
         var rows = Load<Dictionary<string, List<ExpansionMaterialRow>>>("tool_extra_materials.json").Values.SelectMany(list => list);

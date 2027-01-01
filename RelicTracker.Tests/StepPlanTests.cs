@@ -109,6 +109,82 @@ public class StepPlanTests
     }
 
     [Fact]
+    public void AShopOpenedByTheStagesOwnQuestComesAfterTheEarlierQuests()
+    {
+        static StepAction Action(string label) => new(label, () => null, () => false, () => true, () => { });
+        var plan = Plan();
+        plan.BuyDuringQuest(() => Action("accept upgrade"), [Action("buy")]);
+        Assert.Equal(["material quest", "accept upgrade", "buy", "upgrade"], plan.HandIns.Concat(plan.TurnIn).Select(action => action.Label));
+
+        plan = Plan();
+        plan.TurnIn.Clear();
+        plan.BuyDuringQuest(() => Action("accept upgrade"), [Action("buy")]);
+        Assert.Single(plan.HandIns);
+    }
+
+    [Fact]
+    public void StagesWhoseOwnQuestOpensTheShopAreKnown()
+    {
+        var quests = Load<Dictionary<string, Dictionary<string, StepQuests>>>("relic_actions.json");
+        (string Step, StepQuests Quests)[] stages =
+        [
+            .. Lines.Where(line => quests.ContainsKey(line.CollectType) && Rows.ContainsKey(line.Expansion))
+                .SelectMany(line => quests[line.CollectType]
+                    .Where(step => Rows[line.Expansion].Any(row => row.Step == step.Key && step.Value.OpensShop(row.BuyAlternativeQuest)))
+                    .Select(step => (step.Key, step.Value))),
+        ];
+        Assert.Equal(["Amazing", "Eclipticum", "Majestic", "Mandervillous", "Obscurum", "Resistance", "Umbrae"], stages.Select(stage => stage.Step).Order());
+        Assert.All(stages, stage => Assert.Single(stage.Quests.OneTime));
+    }
+
+    [Theory]
+    [InlineData("Penumbrae", 5319u, false)]
+    [InlineData("Obscurum", 5455u, true)]
+    [InlineData("Eclipticum", 5503u, true)]
+    public void AnOccultFarmWaitsForTheMaterialsOfTheQuestBeforeItsOwn(string step, uint farmQuest, bool waits)
+    {
+        var open = Load<Dictionary<string, Dictionary<string, StepQuests>>>("relic_actions.json")["Phantom Weapons"][step].Prerequisites;
+        HashSet<uint> missing = [.. Rows["DT"].Where(row => row.Step == step && row.UnlockQuest != 0).Select(row => row.UnlockQuest - 65536u)];
+        Assert.Contains(farmQuest, missing);
+        Assert.Equal(waits, QuestRoute.WaitsForMaterials(farmQuest, open, missing));
+        Assert.False(QuestRoute.WaitsForMaterials(farmQuest, open, new HashSet<uint> { farmQuest }));
+        Assert.False(QuestRoute.WaitsForMaterials(farmQuest, [farmQuest], missing));
+    }
+
+    [Fact]
+    public void AnEarlierQuestOpensAShopOnlyWhenItFinishesBeforeTheBuying()
+    {
+        Assert.True(QuestRoute.FinishesFirst(2, [1, 2, 3], id => id != 3));
+        Assert.False(QuestRoute.FinishesFirst(3, [1, 2, 3], id => id != 3));
+        Assert.False(QuestRoute.FinishesFirst(3, [1, 2, 3], id => id != 2));
+        Assert.False(QuestRoute.FinishesFirst(4, [1, 2, 3], _ => true));
+    }
+
+    [Fact]
+    public void OnlyTheKoboldVendorStaysClosedToAStageThatBuysThere()
+    {
+        var quests = Load<Dictionary<string, Dictionary<string, StepQuests>>>("relic_actions.json");
+        List<string> closed = [];
+        foreach (var line in Lines.Where(line => Rows.ContainsKey(line.Expansion)))
+        {
+            HashSet<uint> done = [];
+            foreach (var step in line.Steps)
+            {
+                var stage = quests.GetValueOrDefault(line.CollectType)?.GetValueOrDefault(step);
+                var rows = Rows[line.Expansion].Where(row => row.Step == step).ToArray();
+                HashSet<uint> missing = [.. rows.Where(row => row.UnlockQuest != 0).Select(row => row.UnlockQuest - 65536u)];
+                uint[] open = [.. (stage?.Prerequisites ?? []).Where(id => !done.Contains(id))];
+                closed.AddRange(rows.Where(row => row is { Obtain: "buy", BuyAlternativeQuest: not 0 } && stage?.OpensShop(row.BuyAlternativeQuest) != true
+                        && !done.Contains(row.BuyAlternativeQuest - 65536u) && !QuestRoute.FinishesFirst(row.BuyAlternativeQuest - 65536u, open, id => !missing.Contains(id)))
+                    .Select(row => $"{step}: {row.Material}"));
+                done.UnionWith([.. stage?.Prerequisites ?? [], .. stage?.OneTime ?? [], .. stage?.Repeatable ?? []]);
+            }
+        }
+
+        Assert.Equal(["Lucis: Vitriol", "Supra: Aldgoat Horn", "Supra: Vitriol"], closed.Order());
+    }
+
+    [Fact]
     public void AScrollSlotCountsPastTenGradesWithTheNextMateria()
     {
         ushort[][] stats = [[1315, 1316, 1317, 1318, 1319], [1381, 1382, 1383, 1384, 1385]];

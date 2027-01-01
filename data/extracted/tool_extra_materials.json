@@ -838,7 +838,8 @@
       ],
       "craftOfId": 7612,
       "obtain": "buy",
-      "obtainVia": "Gil"
+      "obtainVia": "Gil",
+      "buyAlternativeQuest": 66857
     },
     {
       "step": "Supra",
@@ -1543,7 +1544,8 @@
       ],
       "craftOfId": 7618,
       "obtain": "buy",
-      "obtainVia": "Gil"
+      "obtainVia": "Gil",
+      "buyAlternativeQuest": 66857
     },
     {
       "step": "Supra",
@@ -2458,7 +2460,8 @@
       ],
       "craftOfId": 7620,
       "obtain": "buy",
-      "obtainVia": "Gil"
+      "obtainVia": "Gil",
+      "buyAlternativeQuest": 66857
     },
     {
       "step": "Lucis",
@@ -2756,7 +2759,8 @@
       ],
       "craftOfId": 29645,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -2830,7 +2834,8 @@
       ],
       "craftOfId": 29646,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -2904,7 +2909,8 @@
       ],
       "craftOfId": 29647,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -2978,7 +2984,8 @@
       ],
       "craftOfId": 29648,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -3052,7 +3059,8 @@
       ],
       "craftOfId": 29649,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -3127,7 +3135,8 @@
       ],
       "craftOfId": 29650,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -3201,7 +3210,8 @@
       ],
       "craftOfId": 29651,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -3276,7 +3286,8 @@
       ],
       "craftOfId": 29652,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Skysteel +1",
@@ -3460,7 +3471,8 @@
       ],
       "craftOfId": 29653,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -3534,7 +3546,8 @@
       ],
       "craftOfId": 29654,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -3632,7 +3645,8 @@
       ],
       "craftOfId": 29655,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -3730,7 +3744,8 @@
       ],
       "craftOfId": 29656,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -3804,7 +3819,8 @@
       ],
       "craftOfId": 29657,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -3903,7 +3919,8 @@
       ],
       "craftOfId": 29658,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -4026,7 +4043,8 @@
       ],
       "craftOfId": 29659,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",
@@ -4124,7 +4142,8 @@
       ],
       "craftOfId": 29660,
       "obtain": "buy",
-      "obtainVia": "Scrips"
+      "obtainVia": "Scrips",
+      "buyAlternativeQuest": 69384
     },
     {
       "step": "Dragonsung",

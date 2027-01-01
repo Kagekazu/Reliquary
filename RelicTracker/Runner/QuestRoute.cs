@@ -2,6 +2,11 @@ namespace RelicTracker.Runner;
 
 public static class QuestRoute
 {
+    public static bool WaitsForMaterials(uint quest, IEnumerable<uint> open, IReadOnlySet<uint> materialQuests) =>
+        open.TakeWhile(id => id != quest).Any(materialQuests.Contains);
+
+    public static bool FinishesFirst(uint quest, IEnumerable<uint> open, Func<uint, bool> runs) => open.TakeWhile(runs).Contains(quest);
+
     public static List<uint> StillNeeded(
         IReadOnlyList<uint> prerequisites, IEnumerable<uint> targets, Func<uint, (IReadOnlyList<uint> Before, bool AnyOne)> links, Func<uint, bool> done, Func<uint, bool> canStart)
     {

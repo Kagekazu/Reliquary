@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 SHEET_URL = "https://raw.githubusercontent.com/xivapi/ffxiv-datamining/master/csv/en/{}.csv"
-SHEETS = ["Recipe", "GatheringItem", "FishParameter", "SpearfishingItem", "GilShopItem",
+SHEETS = ["Recipe", "GatheringItem", "FishParameter", "SpearfishingItem", "GilShop", "GilShopItem",
           "GCScripShopItem", "SpecialShop", "TomestonesItem"]
 
 KINDS = ["fish", "gather", "buy", "craft", "trade", "content"]
@@ -77,6 +77,9 @@ class ObtainIndex:
             for row in rows:
                 self._add(int(row[col] or 0), "fish")
 
+        header, rows = sheets["GilShop"]
+        gil_shop_quests = {int(row[0]): int(row[header.index("Quest")] or 0) for row in rows}
+
         header, rows = sheets["GilShopItem"]
         item_column = header.index("Item")
         quest_columns = [header.index("QuestRequired[0]"), header.index("QuestRequired[1]")]
@@ -84,6 +87,7 @@ class ObtainIndex:
             item_id = int(row[item_column] or 0)
             self._add(item_id, "buy", "Gil")
             required = {int(row[column]) for column in quest_columns if row[column] not in ("", "0")}
+            required = required or {gil_shop_quests.get(int(row[0].split(".")[0]), 0)} - {0}
             self._shop_quests.setdefault((item_id, "Gil"), []).append(required)
 
         header, rows = sheets["GCScripShopItem"]
@@ -97,6 +101,7 @@ class ObtainIndex:
         header, rows = sheets["SpecialShop"]
         idx = {name: i for i, name in enumerate(header)}
         for row in rows:
+            shop_quest = int(row[idx["Quest"]] or 0)
             for n in range(60):
                 prefix = f"Item[{n}]."
                 if prefix + "Item[0]" not in idx:
@@ -104,7 +109,7 @@ class ObtainIndex:
                 received = int(row[idx[prefix + "Item[0]"]] or 0)
                 if not received:
                     continue
-                quest = int(row[idx[prefix + "Quest"]] or 0)
+                quest = int(row[idx[prefix + "Quest"]] or 0) or shop_quest
                 required = {quest} if quest else set()
                 for c in range(3):
                     cost_id = int(row[idx[f"{prefix}ItemCost[{c}]"]] or 0)

@@ -131,6 +131,8 @@ public sealed class StepQuests
     public IReadOnlyList<ItemQuest> ItemQuests { get; set; } = [];
 
     public StepQuests ForSlot(int slot) => slot >= 0 && slot < Slots.Count ? Slots[slot] : this;
+
+    public bool OpensShop(uint shopQuest) => OneTime.Any(quest => quest + 65536u == shopQuest);
 }
 
 public sealed record ShopExchange(uint Shop, uint Item, uint Cost = 0);
